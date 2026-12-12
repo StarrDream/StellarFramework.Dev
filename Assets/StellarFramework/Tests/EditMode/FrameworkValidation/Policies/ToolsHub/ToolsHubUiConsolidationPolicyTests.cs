@@ -26,7 +26,6 @@ namespace StellarFramework.Tests.FrameworkValidation
             Assert.That(builtinModules, Does.Not.Contain("DictionarySerializerWindow.ShowWindow()"));
             Assert.That(builtinModules, Does.Not.Contain("ListSerializerWindow.ShowWindow()"));
             Assert.That(builtinModules, Does.Not.Contain("FolderContentCopyTool.ShowWindow()"));
-            Assert.That(builtinModules, Does.Not.Contain("ActionEngineEditorWindow.ShowWindow()"));
             Assert.That(builtinModules, Does.Not.Contain("URPMaterialConverterWindow.Open()"));
             Assert.That(configKitHub, Does.Not.Contain("ConfigKitWindow.ShowWindow()"));
         }
@@ -45,9 +44,6 @@ namespace StellarFramework.Tests.FrameworkValidation
                 Does.Not.Contain(": EditorWindow"));
             Assert.That(
                 ReadAssetText("Assets/StellarFramework/Editor/StellarToolsHub/Modules/FolderContentCopyTool.cs"),
-                Does.Not.Contain(": EditorWindow"));
-            Assert.That(
-                ReadAssetText("Assets/StellarFramework/Editor/StellarToolsHub/Modules/ActionKit/ActionEngineEditorWindow.cs"),
                 Does.Not.Contain(": EditorWindow"));
             Assert.That(
                 ReadAssetText("Assets/StellarFramework/Editor/StellarToolsHub/Modules/RuntimeTools/URPMaterialConverterWindow.cs"),

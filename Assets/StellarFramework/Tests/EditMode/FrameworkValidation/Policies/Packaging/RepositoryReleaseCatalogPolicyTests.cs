@@ -78,6 +78,8 @@ namespace StellarFramework.Tests.FrameworkValidation.Policies.Packaging
             Assert.That(source, Does.Contain("require_committed_sources"));
             Assert.That(source, Does.Contain("\"--name-only\", \"-z\", \"HEAD\""));
             Assert.That(source, Does.Contain("checked_set"));
+            Assert.That(source, Does.Contain("build_general_upm_package_json"));
+            Assert.That(source, Does.Contain("Assets/StellarFramework/package.json"));
         }
 
         private static void AddOwners(Dictionary<string, string> owners, IEnumerable<string> ids, string owner)

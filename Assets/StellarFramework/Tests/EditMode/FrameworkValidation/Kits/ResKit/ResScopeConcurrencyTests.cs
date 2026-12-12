@@ -25,7 +25,7 @@ namespace StellarFramework.Tests.FrameworkValidation
         [TearDown]
         public void TearDown()
         {
-            StellarFramework.Res.ResKit.UnregisterCustomLoader(LoaderKey);
+            StellarFramework.Res.ResKit.UnregisterLoader(LoaderKey);
             SharedBlockingLoader.CleanupAsset();
         }
 

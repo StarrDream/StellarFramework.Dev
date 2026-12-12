@@ -61,7 +61,7 @@ namespace StellarFramework.Tests.FrameworkValidation
                 normalizedBuiltinModules,
                 Does.Contain(
                     "#if STELLARFRAMEWORK_NEWTONSOFT_JSON\n" +
-                    "    [StellarTool(\"列表序列化 (增强)\", \"框架核心\", 20)]\n" +
+                    "    [StellarTool(\"列表序列化 (增强)\", \"常用工具\", 21)]\n" +
                     "    public class ListSerializerWindowHubModule"),
                 "The ToolsHub registration must stay behind the same optional Newtonsoft define as its implementation.");
         }

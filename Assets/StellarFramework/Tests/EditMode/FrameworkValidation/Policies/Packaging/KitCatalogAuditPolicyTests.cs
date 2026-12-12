@@ -138,7 +138,7 @@ namespace StellarFramework.Tests.FrameworkValidation
         }
 
         [Test]
-        public void LegacyAliasesRemainResolvableButAreHiddenFromNormalPicker()
+        public void CatalogHasNoLegacyDistributionAliasesInV2()
         {
             CatalogDocument catalog = ReadCatalog();
             string[] legacyIds = catalog.profiles
@@ -148,13 +148,8 @@ namespace StellarFramework.Tests.FrameworkValidation
                 .OrderBy(id => id, StringComparer.Ordinal)
                 .ToArray();
 
-            Assert.That(legacyIds, Is.EqualTo(new[] { "uikit.adaptation", "uikit.adaptation.tools" }));
-
-            string[] visibleIds = InvokePublisherProfileIds("GetSourceProjectExportProfiles");
-            foreach (string legacyId in legacyIds)
-            {
-                Assert.That(visibleIds, Does.Not.Contain(legacyId));
-            }
+            Assert.That(legacyIds, Is.Empty,
+                "2.0.0 Catalog should no longer carry LegacyDistributionAlias profiles.");
         }
 
         [Test]

@@ -2,7 +2,9 @@
   "name": "StellarFramework.UIKit.Tests",
   "rootNamespace": "StellarFramework.Tests",
   "references": [
-    "StellarFramework.UIKit"
+    "StellarFramework.UIKit",
+    "StellarFramework.Runtime",
+    "StellarFramework.SingletonKit"
   ],
   "includePlatforms": [
     "Editor"

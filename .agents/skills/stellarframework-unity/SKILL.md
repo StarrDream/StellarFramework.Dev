@@ -7,7 +7,17 @@ description: Use when implementing, integrating, or reviewing a Unity project th
 
 This skill gives Unity coding agents framework-specific guidance. It complements the consumer project's Unity skill: follow that skill for Unity Editor, scenes, prefabs, import settings, and Test Runner operations; use this skill to choose and use StellarFramework APIs correctly. Do not let either skill silently replace the other project's conventions.
 
-This folder is portable. To make it available in another Codex Unity project, copy the complete `stellarframework-unity` folder to `<UnityProject>/.agents/skills/stellarframework-unity/`. It is agent guidance, not a Unity runtime package. If the project's Unity skill has its own install location, follow that skill system's discovery convention as well.
+## Modular 2.0 Skills (Shipped to General Consumer Repo)
+
+For focused, domain-specific StellarFramework 2.0 guidance and bundled Python 3 automation/audit scripts (also shipped into `StarrDream/StellarFramework` via `.agents/skills/` and root `AGENTS.md`), consult:
+- `../stellarframework-core/SKILL.md` — MSV read-only contracts, `StellarBootstrapBase`, 3 presets (`preset.starter`, `preset.standard-game`, `preset.online-hotupdate`), 2.0 anti-hallucination guardrails (`inspect_project.py`, `scaffold_module.py`, `audit_framework_usage.py`).
+- `../stellarframework-ui/SKILL.md` — `UIKit 2.0` (`StellarUIPanel`, `UISubViewBase`, multi-instance, modal/order/shield), UGUI layout iron rules, `UIAdaptationKit`, `LocalizationKit` (`uikit_helper.py`, `ui_adaptation_localization_helper.py`).
+- `../stellarframework-resources-hotupdate/SKILL.md` — `ResKit 2.0` (`ResScope`, `ResKit.RegisterLoader`), YooAsset content update, HybridCLR code update (`reskit_helper.py`).
+- `../stellarframework-gameplay-services/SKILL.md` — `HttpKit 2.0`, `AudioKit 2.0`, `PoolKit 2.0`, `SaveKit`, `SettingsKit`, `ConfigKit`, `LogKit`, `EventKit`, `ActionKit`, `FSMKit`, `TimeKit`, `BindableKit`, `SingletonKit` (`httpkit_helper.py`, `data_kits_helper.py`, `runtime_kits_helper.py`).
+- `../stellarframework-integration-and-security/SKILL.md` — Cross-Kit linkage matrix, deterministic 5-step account switch / logout teardown, commercial security guardrails (`security_and_integration_audit.py`).
+- `../stellarframework-setup-and-diagnostics/SKILL.md` — UPM / Preset installation, ToolsHub New Game Setup wizard, troubleshooting, UnitySkills/MCP workflow (`unity_control.py`).
+
+This folder is portable. To make it available in another Codex Unity project, copy the `.agents/skills/stellarframework-*` folders (and `AGENTS.md`) to `<UnityProject>/.agents/skills/`. They are agent guidance, not Unity runtime packages.
 
 ## Start from the project that is actually installed
 

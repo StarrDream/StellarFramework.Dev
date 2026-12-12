@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
@@ -32,6 +34,10 @@ namespace StellarFramework.Tests.PlayMode
             _server.Start();
             HttpKit.SetRequestScope(string.Empty);
             HttpKit.ClearAuthToken();
+            HttpKit.ClearBaseUrl();
+            HttpKit.ClearDefaultHeaders();
+            HttpKit.ClearInterceptors();
+            HttpKit.SetDefaultRetryPolicy(HttpRetryPolicy.None);
         }
 
         [TearDown]
@@ -205,6 +211,252 @@ namespace StellarFramework.Tests.PlayMode
             yield return WaitFor(() => b.IsCompleted);
             Assert.That(b.Result, Is.Not.Null);
             Assert.That(b.Result.GetPixel(0, 0).g, Is.GreaterThan(0.9f));
+        }
+
+        [UnityTest]
+        public IEnumerator BaseUrlAndDefaultHeadersApplyAndPerRequestOverridesWork()
+        {
+            HttpKit.SetBaseUrl(_url.TrimEnd('/'));
+            HttpKit.SetDefaultHeader("X-Client-Ver", "2.0.0");
+            HttpKit.SetDefaultHeader("X-Override", "default");
+
+            Task<HttpListenerContext> accept = _server.GetContextAsync();
+            var config = new RequestConfig
+            {
+                headers = new Dictionary<string, string> { ["X-Override"] = "custom" }
+            };
+            Task<HttpResponse> req = HttpKit.SendAsync("GET", "profile/me", config: config).AsTask();
+            yield return WaitFor(() => accept.IsCompleted);
+            HttpListenerContext ctx = accept.Result;
+            Assert.That(ctx.Request.Url.AbsolutePath, Is.EqualTo("/scope/profile/me"));
+            Assert.That(ctx.Request.Headers["X-Client-Ver"], Is.EqualTo("2.0.0"));
+            Assert.That(ctx.Request.Headers["X-Override"], Is.EqualTo("custom"));
+            Reply(ctx, "ok");
+            yield return WaitFor(() => req.IsCompleted);
+            Assert.That(req.Result.isSuccess, Is.True);
+            Assert.That(req.Result.errorKind, Is.EqualTo(HttpErrorKind.None));
+            Assert.That(req.Result.responseText, Is.EqualTo("ok"));
+        }
+
+        [UnityTest]
+        public IEnumerator InterceptorHandles401RefreshAndReplayWithinSameAccount()
+        {
+            HttpKit.SetAuthContext("account:A", "expired-token");
+            var interceptor = new TokenRefreshTestInterceptor("account:A", "refreshed-token");
+            HttpKit.AddInterceptor(interceptor);
+
+            Task<HttpListenerContext> firstAccept = _server.GetContextAsync();
+            Task<HttpResponse> req = HttpKit.SendAsync("GET", _url).AsTask();
+            yield return WaitFor(() => firstAccept.IsCompleted);
+            HttpListenerContext firstCtx = firstAccept.Result;
+            Assert.That(firstCtx.Request.Headers["Authorization"], Is.EqualTo("Bearer expired-token"));
+            Assert.That(firstCtx.Request.Headers["X-Intercepted"], Is.EqualTo("yes"));
+
+            Task<HttpListenerContext> secondAccept = _server.GetContextAsync();
+            ReplyStatus(firstCtx, 401, "unauthorized");
+
+            yield return WaitFor(() => secondAccept.IsCompleted);
+            HttpListenerContext secondCtx = secondAccept.Result;
+            Assert.That(secondCtx.Request.Headers["Authorization"], Is.EqualTo("Bearer refreshed-token"));
+            Reply(secondCtx, "authorized-ok");
+
+            yield return WaitFor(() => req.IsCompleted);
+            Assert.That(req.Result.isSuccess, Is.True);
+            Assert.That(req.Result.responseText, Is.EqualTo("authorized-ok"));
+            Assert.That(HttpKit.GetAuthToken(), Is.EqualTo("refreshed-token"));
+        }
+
+        [UnityTest]
+        public IEnumerator AccountSwitchDuring401RefreshBlocksStaleTokenOverwriteAndStaleReplay()
+        {
+            HttpKit.SetAuthContext("account:A", "token-A-old");
+            var releaseRefresh = new UniTaskCompletionSource();
+            var interceptor = new DelayedRefreshTestInterceptor("account:A", "token-A-stale-new", releaseRefresh);
+            HttpKit.AddInterceptor(interceptor);
+
+            Task<HttpListenerContext> firstAccept = _server.GetContextAsync();
+            Task<HttpResponse> reqA = HttpKit.SendAsync("GET", _url).AsTask();
+            yield return WaitFor(() => firstAccept.IsCompleted);
+            ReplyStatus(firstAccept.Result, 401, "expired");
+
+            // 等待拦截器进入异步刷新阶段，然后模拟账号 A 退出并登录账号 B
+            yield return WaitFor(() => interceptor.EnteredRefresh);
+            HttpKit.Logout(cancelPendingRequests: false);
+            HttpKit.SetAuthContext("account:B", "token-B-valid");
+            releaseRefresh.TrySetResult();
+
+            yield return WaitFor(() => reqA.IsCompleted);
+            Assert.That(interceptor.RefreshAccepted, Is.False,
+                "账号切换后，旧账号的 TryRefreshAuthToken 必须被拒绝，防止覆盖新账号 Token。");
+            Assert.That(HttpKit.GetAuthToken(), Is.EqualTo("token-B-valid"));
+            Assert.That(HttpKit.GetRequestScope(), Is.EqualTo("account:B"));
+            Assert.That(reqA.Result.isSuccess, Is.False);
+            Assert.That(reqA.Result.errorKind, Is.EqualTo(HttpErrorKind.Cancelled));
+        }
+
+        [UnityTest]
+        public IEnumerator RetryPolicyRetriesTransient503UntilSuccess()
+        {
+            var config = new RequestConfig
+            {
+                retryPolicy = HttpRetryPolicy.CreateDefault(maxRetries: 2, initialDelaySeconds: 0.02f)
+            };
+            Task<HttpListenerContext> firstAccept = _server.GetContextAsync();
+            Task<HttpResponse> req = HttpKit.SendAsync("GET", _url, config: config).AsTask();
+            yield return WaitFor(() => firstAccept.IsCompleted);
+            Task<HttpListenerContext> secondAccept = _server.GetContextAsync();
+            ReplyStatus(firstAccept.Result, 503, "busy");
+
+            yield return WaitFor(() => secondAccept.IsCompleted);
+            Reply(secondAccept.Result, "recovered");
+
+            yield return WaitFor(() => req.IsCompleted);
+            Assert.That(req.Result.isSuccess, Is.True);
+            Assert.That(req.Result.responseText, Is.EqualTo("recovered"));
+            Assert.That(req.Result.attemptCount, Is.EqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator ExternalCancellationTokenAndBinaryRoundtripAndAtomicResumeDownloadWork()
+        {
+            // 1. External CancellationToken
+            using (var externalCts = new CancellationTokenSource())
+            {
+                Task<HttpListenerContext> acceptCancel = _server.GetContextAsync();
+                var cancelConfig = new RequestConfig { cancellationToken = externalCts.Token };
+                Task<HttpResponse> cancelledReq = HttpKit.SendAsync("GET", _url, config: cancelConfig).AsTask();
+                yield return WaitFor(() => acceptCancel.IsCompleted);
+                externalCts.Cancel();
+                yield return WaitFor(() => cancelledReq.IsCompleted);
+                Assert.That(cancelledReq.Result.isSuccess, Is.False);
+                Assert.That(cancelledReq.Result.errorKind, Is.EqualTo(HttpErrorKind.Cancelled));
+                acceptCancel.Result.Response.Close();
+            }
+
+            // 2. Binary SendBytesAsync + responseBytes
+            byte[] payload = { 1, 2, 3, 250, 255 };
+            Task<HttpListenerContext> acceptBin = _server.GetContextAsync();
+            Task<HttpResponse> binReq = HttpKit.SendBytesAsync("POST", _url, payload).AsTask();
+            yield return WaitFor(() => acceptBin.IsCompleted);
+            HttpListenerContext binCtx = acceptBin.Result;
+            using (var ms = new MemoryStream())
+            {
+                binCtx.Request.InputStream.CopyTo(ms);
+                byte[] echoed = ms.ToArray();
+                Assert.That(echoed, Is.EqualTo(payload));
+                binCtx.Response.StatusCode = 200;
+                binCtx.Response.ContentLength64 = echoed.Length;
+                binCtx.Response.OutputStream.Write(echoed, 0, echoed.Length);
+                binCtx.Response.Close();
+            }
+            yield return WaitFor(() => binReq.IsCompleted);
+            Assert.That(binReq.Result.isSuccess, Is.True);
+            Assert.That(binReq.Result.responseBytes, Is.EqualTo(payload));
+
+            // 3. Atomic DownloadFileAsync with Range 206 resume
+            string tempDir = Path.Combine(Path.GetTempPath(), "StellarHttpTest_" + Guid.NewGuid().ToString("N"));
+            string targetFile = Path.Combine(tempDir, "bundle.bin");
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                File.WriteAllBytes(targetFile + ".tmp", Encoding.UTF8.GetBytes("HELLO-"));
+                Task<HttpListenerContext> acceptDl = _server.GetContextAsync();
+                Task<bool> dlTask = HttpKit.DownloadFileAsync(_url, targetFile, resumeIfPartial: true).AsTask();
+                yield return WaitFor(() => acceptDl.IsCompleted);
+                HttpListenerContext dlCtx = acceptDl.Result;
+                Assert.That(dlCtx.Request.Headers["Range"], Is.EqualTo("bytes=6-"));
+                byte[] tail = Encoding.UTF8.GetBytes("WORLD");
+                dlCtx.Response.StatusCode = 206;
+                dlCtx.Response.ContentLength64 = tail.Length;
+                dlCtx.Response.OutputStream.Write(tail, 0, tail.Length);
+                dlCtx.Response.Close();
+
+                yield return WaitFor(() => dlTask.IsCompleted);
+                Assert.That(dlTask.Result, Is.True);
+                Assert.That(File.Exists(targetFile), Is.True);
+                Assert.That(File.Exists(targetFile + ".tmp"), Is.False);
+                Assert.That(File.ReadAllText(targetFile, Encoding.UTF8), Is.EqualTo("HELLO-WORLD"));
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+            }
+        }
+
+        private sealed class TokenRefreshTestInterceptor : IHttpInterceptor
+        {
+            private readonly string _scope;
+            private readonly string _newToken;
+
+            public TokenRefreshTestInterceptor(string scope, string newToken)
+            {
+                _scope = scope;
+                _newToken = newToken;
+            }
+
+            public UniTask OnBeforeSendAsync(HttpRequestContext context, CancellationToken cancellationToken)
+            {
+                context.Config.headers["X-Intercepted"] = "yes";
+                return UniTask.CompletedTask;
+            }
+
+            public async UniTask<HttpResponse> OnAfterReceiveAsync(HttpRequestContext context, HttpResponse response,
+                CancellationToken cancellationToken)
+            {
+                if (response.responseCode == 401 && context.ReplayCount == 0)
+                {
+                    if (HttpKit.TryRefreshAuthToken(_scope, _newToken))
+                    {
+                        return await context.ResendAsync(cancellationToken);
+                    }
+                }
+
+                return response;
+            }
+        }
+
+        private sealed class DelayedRefreshTestInterceptor : IHttpInterceptor
+        {
+            private readonly string _scope;
+            private readonly string _newToken;
+            private readonly UniTaskCompletionSource _gate;
+            public bool EnteredRefresh { get; private set; }
+            public bool RefreshAccepted { get; private set; }
+
+            public DelayedRefreshTestInterceptor(string scope, string newToken, UniTaskCompletionSource gate)
+            {
+                _scope = scope;
+                _newToken = newToken;
+                _gate = gate;
+            }
+
+            public UniTask OnBeforeSendAsync(HttpRequestContext context, CancellationToken cancellationToken)
+            {
+                return UniTask.CompletedTask;
+            }
+
+            public async UniTask<HttpResponse> OnAfterReceiveAsync(HttpRequestContext context, HttpResponse response,
+                CancellationToken cancellationToken)
+            {
+                if (response.responseCode == 401 && context.ReplayCount == 0)
+                {
+                    EnteredRefresh = true;
+                    await _gate.Task;
+                    RefreshAccepted = HttpKit.TryRefreshAuthToken(_scope, _newToken);
+                    return await context.ResendAsync(CancellationToken.None);
+                }
+
+                return response;
+            }
+        }
+
+        private static void ReplyStatus(HttpListenerContext context, int statusCode, string text)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(text);
+            context.Response.StatusCode = statusCode;
+            context.Response.ContentLength64 = bytes.Length;
+            context.Response.OutputStream.Write(bytes, 0, bytes.Length);
+            context.Response.Close();
         }
 
         private static void ReplyImage(HttpListenerContext context, Color color)

@@ -54,11 +54,21 @@ namespace StellarFramework.Editor.DevTools
                 DeveloperQuickToolsStore.Preferences.CompactToolbar =
                     EditorGUILayout.ToggleLeft("SceneView 工具条使用紧凑模式", DeveloperQuickToolsStore.Preferences.CompactToolbar);
 
-                if (GUILayout.Button("保存个人工具配置", GUILayout.Height(24)))
+                using (new GUILayout.HorizontalScope())
                 {
-                    DeveloperQuickToolsStore.Save();
-                    SceneView.RepaintAll();
-                    Window.ShowNotification(new GUIContent("个人工具配置已保存"));
+                    if (GUILayout.Button("保存个人工具配置", GUILayout.Height(24)))
+                    {
+                        DeveloperQuickToolsStore.Save();
+                        SceneView.RepaintAll();
+                        Window.ShowNotification(new GUIContent("个人工具配置已保存"));
+                    }
+#if UNITY_2021_2_OR_NEWER
+                    if (GUILayout.Button("在 Scene 视图显示悬浮栏", GUILayout.Height(24)))
+                    {
+                        DeveloperQuickToolsOverlay.SetOverlayVisible(true);
+                        Window.ShowNotification(new GUIContent("已呼出 SceneView「星河开发工具」悬浮栏"));
+                    }
+#endif
                 }
             }
         }

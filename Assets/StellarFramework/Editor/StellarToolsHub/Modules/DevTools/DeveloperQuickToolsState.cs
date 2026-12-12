@@ -760,6 +760,9 @@ namespace StellarFramework.Editor.DevTools
                 () => ToggleCurrentSceneFavorite());
             menu.AddItem(new GUIContent("当前场景/重新打开当前场景"), false, () => ReloadActiveScene());
             menu.AddItem(new GUIContent("当前场景/定位当前场景资源"), false, () => PingCurrentScene());
+            menu.AddSeparator(string.Empty);
+            BuildQuickToolsMenu(menu);
+            menu.AddSeparator(string.Empty);
             menu.AddItem(new GUIContent("工具/打开 Tools Hub"), false, StellarFrameworkTools.ShowWindow);
             menu.AddItem(new GUIContent("工具/打开 persistentDataPath"), false, OpenPersistentDataPath);
             menu.AddItem(new GUIContent("工具/清理 PlayerPrefs"), false, ClearPlayerPrefsWithConfirm);
@@ -795,6 +798,43 @@ namespace StellarFramework.Editor.DevTools
             AddSceneItems(menu, GetAllProjectScenes(), true);
             menu.AddSeparator(string.Empty);
             AddSceneMenu(menu, "StellarFramework", GetFrameworkScenes(), true);
+        }
+
+        public static void BuildQuickToolsMenu(GenericMenu menu)
+        {
+            IReadOnlyList<StellarFrameworkTools.ToolModuleDescriptor> modules =
+                StellarFrameworkTools.GetAvailableModules("生产力", "常用工具");
+
+            if (modules.Count == 0)
+            {
+                menu.AddDisabledItem(new GUIContent("生产力与常用工具/暂无可用模块"));
+                return;
+            }
+
+            for (int i = 0; i < modules.Count; i++)
+            {
+                StellarFrameworkTools.ToolModuleDescriptor descriptor = modules[i];
+                Type targetType = descriptor.ModuleType;
+                string label = $"{descriptor.Group}/{descriptor.Title}";
+                menu.AddItem(new GUIContent(label), false, () => StellarFrameworkTools.OpenModule(targetType));
+            }
+        }
+
+        public static void BuildSceneContextMenu(GenericMenu menu, bool includeOverlayToggle = true)
+        {
+            BuildQuickToolsMenu(menu);
+            menu.AddSeparator(string.Empty);
+#if UNITY_2021_2_OR_NEWER
+            if (includeOverlayToggle)
+            {
+                bool overlayVisible = DeveloperQuickToolsOverlay.IsAnyOverlayVisible();
+                menu.AddItem(
+                    new GUIContent(overlayVisible ? "隐藏「星河开发工具」悬浮栏" : "显示「星河开发工具」悬浮栏"),
+                    overlayVisible,
+                    () => DeveloperQuickToolsOverlay.SetOverlayVisible(!overlayVisible));
+            }
+#endif
+            menu.AddItem(new GUIContent("打开 StellarFramework Tools Hub"), false, StellarFrameworkTools.ShowWindow);
         }
 
         public static void BuildTimeScaleMenu(GenericMenu menu, string root)
@@ -951,7 +991,31 @@ namespace StellarFramework.Editor.DevTools
             EditorSceneManager.sceneOpened += OnSceneOpened;
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+#if UNITY_2019_1_OR_NEWER
+            SceneView.duringSceneGui -= OnSceneViewGui;
+            SceneView.duringSceneGui += OnSceneViewGui;
+#endif
         }
+
+#if UNITY_2019_1_OR_NEWER
+        private static void OnSceneViewGui(SceneView sceneView)
+        {
+            Event evt = Event.current;
+            if (evt == null)
+            {
+                return;
+            }
+
+            // 必须在 MouseDown 阶段拦截 Shift + 右键，避免被 Unity 原生 SceneView 右键相机漫游提前吞掉 ContextClick。
+            if (evt.type == EventType.MouseDown && evt.button == 1 && evt.shift && !evt.alt && !evt.control)
+            {
+                evt.Use();
+                var menu = new GenericMenu();
+                DeveloperQuickToolsSceneService.BuildSceneContextMenu(menu);
+                menu.ShowAsContext();
+            }
+        }
+#endif
 
         private static void OnSceneOpened(Scene scene, OpenSceneMode mode)
         {

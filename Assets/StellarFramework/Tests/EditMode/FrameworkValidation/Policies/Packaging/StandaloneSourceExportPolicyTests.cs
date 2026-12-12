@@ -906,7 +906,6 @@ namespace StellarFramework.Tests.FrameworkValidation
             Assert.That(rootAsmdef, Does.Not.Contain("StellarFramework.UIKit"));
             Assert.That(rootAsmdef, Does.Not.Contain("StellarFramework.SingletonKit"));
 
-            AssertChildToolsHubAssembly("ActionKit", "StellarFramework.ActionKit");
             AssertChildToolsHubAssembly("AudioKit", "StellarFramework.AudioKit");
             AssertChildToolsHubAssembly("ConfigKit", "StellarFramework.ConfigKit.Json");
             AssertChildToolsHubAssembly("EventKit", "StellarFramework.EventKit");

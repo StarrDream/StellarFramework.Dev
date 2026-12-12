@@ -17,7 +17,7 @@ namespace StellarFramework.Tests.FrameworkValidation
         [TearDown]
         public void TearDown()
         {
-            ResKit.UnregisterCustomLoader(LoaderKey);
+            ResKit.UnregisterLoader(LoaderKey);
         }
 
         [UnityTest]

@@ -41,6 +41,26 @@ MAINTAINER_ONLY_GENERAL_PATHS = (
     "Tools/AndroidVerification",
 )
 
+REQUIRED_GENERAL_AI_SKILLS = (
+    ".agents/skills/stellarframework-core/SKILL.md",
+    ".agents/skills/stellarframework-core/scripts/inspect_project.py",
+    ".agents/skills/stellarframework-core/scripts/scaffold_module.py",
+    ".agents/skills/stellarframework-core/scripts/audit_framework_usage.py",
+    ".agents/skills/stellarframework-ui/SKILL.md",
+    ".agents/skills/stellarframework-ui/scripts/uikit_helper.py",
+    ".agents/skills/stellarframework-ui/scripts/ui_adaptation_localization_helper.py",
+    ".agents/skills/stellarframework-resources-hotupdate/SKILL.md",
+    ".agents/skills/stellarframework-resources-hotupdate/scripts/reskit_helper.py",
+    ".agents/skills/stellarframework-gameplay-services/SKILL.md",
+    ".agents/skills/stellarframework-gameplay-services/scripts/httpkit_helper.py",
+    ".agents/skills/stellarframework-gameplay-services/scripts/data_kits_helper.py",
+    ".agents/skills/stellarframework-gameplay-services/scripts/runtime_kits_helper.py",
+    ".agents/skills/stellarframework-integration-and-security/SKILL.md",
+    ".agents/skills/stellarframework-integration-and-security/scripts/security_and_integration_audit.py",
+    ".agents/skills/stellarframework-setup-and-diagnostics/SKILL.md",
+    ".agents/skills/stellarframework-setup-and-diagnostics/scripts/unity_control.py",
+)
+
 
 class ValidationError(RuntimeError):
     pass
@@ -184,6 +204,24 @@ def validate_general(root: Path, source_commit: str | None) -> dict:
         "ProjectSettings/HybridCLRSettings.asset",
     ):
         require((root / relative).exists(), f"HybridCLR core release content missing from General: {relative}")
+
+    require((root / "AGENTS.md").is_file(), "General consumer AGENTS.md missing at repository root.")
+    for relative_skill in REQUIRED_GENERAL_AI_SKILLS:
+        require((root / relative_skill).is_file(), f"General AI skill missing: {relative_skill}")
+
+    upm_package_path = root / "Assets/StellarFramework/package.json"
+    require(upm_package_path.exists(), "General UPM package.json missing: Assets/StellarFramework/package.json")
+    upm_package = load_json(upm_package_path)
+    require(upm_package.get("name") == "com.starrdream.stellarframework",
+            f"Unexpected UPM package name: {upm_package.get('name')}")
+    require(upm_package.get("version") == manifest.get("version"),
+            "General UPM package.json version differs from RELEASE-MANIFEST.json.")
+    upm_deps = upm_package.get("dependencies") or {}
+    require(
+        all(not str(spec).startswith(("http://", "https://", "git+", "file:")) and ".git" not in str(spec)
+            for spec in upm_deps.values()),
+        "General UPM package.json dependencies must not contain raw Git/URL specs.",
+    )
 
     assemblies = read_asmdefs(root)
     forbidden = sorted(

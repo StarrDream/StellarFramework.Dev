@@ -68,7 +68,6 @@ namespace StellarFramework.Tests.FrameworkValidation
             AssertProfile(catalog, "runtime.tools", "extension", "infrastructure");
             AssertProfile(catalog, "uikit.core", "extension", "presentation");
             AssertProfile(catalog, "uiadaptation.core", "extension", "presentation");
-            AssertProfile(catalog, "uikit.adaptation", "extension", "presentation");
             AssertProfile(catalog, "reskit.codeupdate.hybridclr", "extension", "runtime-delivery");
 
             AssertMaturity(catalog, "gridkit", "stable");
@@ -89,8 +88,6 @@ namespace StellarFramework.Tests.FrameworkValidation
             ProfileDocument adaptation = catalog.profiles.Single(profile => profile.id == "uiadaptation.core");
             ProfileDocument adaptationTools =
                 catalog.profiles.Single(profile => profile.id == "uiadaptation.tools");
-            ProfileDocument legacyAlias =
-                catalog.profiles.Single(profile => profile.id == "uikit.adaptation");
             RecommendedProfileDocument complete =
                 catalog.recommendedProfiles.Single(profile => profile.id == "uikit.complete");
 
@@ -102,8 +99,6 @@ namespace StellarFramework.Tests.FrameworkValidation
             Assert.That(adaptationTools.kind, Is.EqualTo("tooling"));
             Assert.That(adaptationTools.requiredProfileIds,
                 Is.EqualTo(new[] { "uiadaptation.core", "toolshub.core" }));
-            Assert.That(legacyAlias.requiredProfileIds, Is.Empty);
-            Assert.That(legacyAlias.excludedCapabilities, Does.Contain("UIKit"));
             Assert.That(complete.profileIds, Does.Contain("uiadaptation.tools"));
 
             string panelBase = ReadAssetText(
@@ -190,6 +185,14 @@ namespace StellarFramework.Tests.FrameworkValidation
             Assert.That(hotUpdate.output, Is.EqualTo("StellarFramework-Profile-HotUpdate-Full.unitypackage"));
 
             var kitProfileIds = catalog.profiles.Select(profile => profile.id).ToHashSet(StringComparer.Ordinal);
+            foreach (string scenarioPresetId in new[] { "preset.starter", "preset.standard-game", "preset.online-hotupdate" })
+            {
+                RecommendedProfileDocument scenarioPreset =
+                    catalog.recommendedProfiles.Single(profile => profile.id == scenarioPresetId);
+                Assert.That(scenarioPreset.deliveryGroup, Is.EqualTo("complete"), scenarioPresetId);
+                Assert.That(scenarioPreset.profileIds, Is.Not.Null.And.Not.Empty, scenarioPresetId);
+            }
+
             foreach (RecommendedProfileDocument profile in catalog.recommendedProfiles)
             {
                 Assert.That(profile.profileIds, Is.Not.Null.And.Not.Empty, profile.id);

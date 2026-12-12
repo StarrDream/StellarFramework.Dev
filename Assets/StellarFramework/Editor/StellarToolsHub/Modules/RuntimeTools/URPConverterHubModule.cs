@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace StellarFramework.Editor.Modules
 {
-    [StellarTool("管线材质转换", "框架核心", 20,
+    [StellarTool("管线材质转换", "常用工具", 24,
         RequiredAssemblyNames = new[] { "StellarFramework.Runtime" })]
     public sealed class URPConverterHubModule : ToolModule
     {

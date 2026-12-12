@@ -7,9 +7,10 @@ using UnityEngine.UIElements;
 
 namespace StellarFramework.Editor.DevTools
 {
-    [Overlay(typeof(SceneView), "星河开发工具", true)]
+    [Overlay(typeof(SceneView), OverlayId, "星河开发工具", true)]
     public sealed class DeveloperQuickToolsOverlay : ToolbarOverlay
     {
+        public const string OverlayId = "StellarFramework/DevTools/Overlay";
         private const string MenuId = "StellarFramework/DevTools/Menu";
         private const string SceneId = "StellarFramework/DevTools/Scene";
         private const string FavoriteId = "StellarFramework/DevTools/Favorite";
@@ -20,6 +21,34 @@ namespace StellarFramework.Editor.DevTools
         public DeveloperQuickToolsOverlay()
             : base(MenuId, SceneId, FavoriteId, ReloadId, TimeScaleId, ToolsHubId)
         {
+        }
+
+        /// <summary>在所有已打开的 SceneView 中显示或隐藏「星河开发工具」悬浮栏。</summary>
+        public static void SetOverlayVisible(bool visible)
+        {
+            foreach (SceneView sceneView in SceneView.sceneViews)
+            {
+                if (sceneView != null && sceneView.TryGetOverlay(OverlayId, out Overlay overlay))
+                {
+                    overlay.displayed = visible;
+                }
+            }
+
+            SceneView.RepaintAll();
+        }
+
+        /// <summary>当前是否至少有一个 SceneView 正在显示「星河开发工具」悬浮栏。</summary>
+        public static bool IsAnyOverlayVisible()
+        {
+            foreach (SceneView sceneView in SceneView.sceneViews)
+            {
+                if (sceneView != null && sceneView.TryGetOverlay(OverlayId, out Overlay overlay) && overlay.displayed)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         [EditorToolbarElement(MenuId, typeof(SceneView))]

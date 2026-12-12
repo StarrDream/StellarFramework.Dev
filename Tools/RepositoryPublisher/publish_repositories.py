@@ -27,6 +27,7 @@ BASE_CATALOG = Path("Assets/StellarFramework/KitCatalog/KitDistributionCatalog.j
 REPOSITORY_CATALOG = Path("Assets/StellarFramework/KitCatalog/RepositoryReleaseCatalog.json")
 GENERAL_README_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.README.md")
 GENERAL_README_EN_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.README_EN.md")
+GENERAL_AGENTS_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.AGENTS.md")
 EXTENSIONS_README_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.Extensions.README.md")
 EXTENSIONS_README_EN_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.Extensions.README_EN.md")
 GENERAL_GITIGNORE_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.gitignore")
@@ -387,6 +388,60 @@ def required_upm_manifest(source_root: Path, base: dict, plan: ProductPlan) -> D
     return {package_id: str(source_dependencies[package_id]) for package_id in sorted(required_upm_ids)}
 
 
+GENERAL_UPM_PACKAGE_NAME = "com.starrdream.stellarframework"
+GENERAL_UPM_PACKAGE_PATH = "Assets/StellarFramework/package.json"
+GENERAL_UPM_PACKAGE_META_GUID = "8a6c4e1b9f2d4c7ea10b5d3f7c8e9a21"
+
+
+def build_general_upm_package_json(source_root: Path, base: dict, plan: ProductPlan, release_version: str) -> dict:
+    """Build a Unity UPM package.json for `?path=/Assets/StellarFramework` Git installation.
+
+    Unity UPM forbids Git URLs inside a package's own `dependencies` block, so only
+    registry-resolvable packages go into `dependencies`; Git UPM dependencies are
+    preserved in `RELEASE-MANIFEST.json` and documented for consumer `manifest.json`.
+    """
+    required_upm = required_upm_manifest(source_root, base, plan)
+    registry_deps = {
+        package_id: spec
+        for package_id, spec in sorted(required_upm.items())
+        if not spec.startswith(("http://", "https://", "git+", "file:")) and ".git" not in spec
+    }
+    return {
+        "name": GENERAL_UPM_PACKAGE_NAME,
+        "version": release_version,
+        "displayName": "StellarFramework",
+        "description": "Modular C# framework for Unity (MSV architecture, UIKit, ResKit, LocalizationKit, AudioKit, SaveKit, SettingsKit, HttpKit, ToolsHub).",
+        "unity": "2022.3",
+        "documentationUrl": f"https://github.com/{plan.repository}",
+        "author": {
+            "name": "StarrDream",
+            "url": f"https://github.com/{plan.repository}",
+        },
+        "keywords": [
+            "unity",
+            "framework",
+            "msv",
+            "uikit",
+            "reskit",
+            "localization",
+            "hotupdate",
+        ],
+        "dependencies": registry_deps,
+    }
+
+
+def render_text_asset_meta(guid: str) -> str:
+    return (
+        "fileFormatVersion: 2\n"
+        f"guid: {guid}\n"
+        "TextScriptImporter:\n"
+        "  externalObjects: {}\n"
+        "  userData: \n"
+        "  assetBundleName: \n"
+        "  assetBundleVariant: \n"
+    )
+
+
 def build_general_manifest(source_root: Path, base: dict, plan: ProductPlan) -> dict:
     required_upm = required_upm_manifest(source_root, base, plan)
     source_manifest = load_json(source_root / "Packages/manifest.json")
@@ -451,9 +506,13 @@ def write_product_files(
     if plan.product == "StellarFramework":
         write_text(target / "README.md", render_template(source_root / GENERAL_README_TEMPLATE, values))
         write_text(target / "README_EN.md", render_template(source_root / GENERAL_README_EN_TEMPLATE, values))
+        write_text(target / "AGENTS.md", render_template(source_root / GENERAL_AGENTS_TEMPLATE, values))
         write_text(target / ".gitignore", (source_root / GENERAL_GITIGNORE_TEMPLATE).read_text(encoding="utf-8"))
         package_manifest = build_general_manifest(source_root, base, plan)
         write_text(target / "Packages/manifest.json", json.dumps(package_manifest, indent=2) + "\n")
+        upm_package = build_general_upm_package_json(source_root, base, plan, str(release["releaseVersion"]))
+        write_text(target / GENERAL_UPM_PACKAGE_PATH, json.dumps(upm_package, ensure_ascii=False, indent=2) + "\n")
+        write_text(target / (GENERAL_UPM_PACKAGE_PATH + ".meta"), render_text_asset_meta(GENERAL_UPM_PACKAGE_META_GUID))
     else:
         write_text(target / "README.md", render_template(source_root / EXTENSIONS_README_TEMPLATE, values))
         write_text(target / "README_EN.md", render_template(source_root / EXTENSIONS_README_EN_TEMPLATE, values))
@@ -461,7 +520,7 @@ def write_product_files(
 
     final_files = list(files) + ["README.md", "README_EN.md", ".gitignore", "RELEASE-MANIFEST.json"]
     if plan.product == "StellarFramework":
-        final_files.append("Packages/manifest.json")
+        final_files.extend(["AGENTS.md", "Packages/manifest.json", GENERAL_UPM_PACKAGE_PATH, GENERAL_UPM_PACKAGE_PATH + ".meta"])
     write_release_manifest(
         target,
         plan,
@@ -486,6 +545,7 @@ def release_inputs(source_root: Path, plan: ProductPlan, files: Sequence[str]) -
         inputs.update((
             str(GENERAL_README_TEMPLATE),
             str(GENERAL_README_EN_TEMPLATE),
+            str(GENERAL_AGENTS_TEMPLATE),
             str(GENERAL_GITIGNORE_TEMPLATE),
             "Packages/manifest.json",
         ))
