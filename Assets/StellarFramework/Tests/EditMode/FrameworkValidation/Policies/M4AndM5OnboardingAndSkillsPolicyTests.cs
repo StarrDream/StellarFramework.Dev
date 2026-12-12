@@ -368,6 +368,44 @@ namespace StellarFramework.Tests.FrameworkValidation.Policies
             }
         }
 
+        [Test]
+        public void AiSkillsDeployer_DeploysCleanlyWhenInstalledAsUpmPackageWithoutAssetsFolder()
+        {
+            string tempProject = Path.Combine(Path.GetTempPath(), "sf-upm-ai-deploy-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string srcBundled = Path.Combine(GetProjectRoot(), "Assets/StellarFramework/Editor/StellarToolsHub/AISkills");
+                string dstBundled = Path.Combine(tempProject, "Packages/com.starrdream.stellarframework/Editor/StellarToolsHub/AISkills");
+                Directory.CreateDirectory(dstBundled);
+                File.Copy(Path.Combine(srcBundled, "AGENTS.md"), Path.Combine(dstBundled, "AGENTS.md"));
+                foreach (string skillName in RequiredSkillNames)
+                {
+                    string srcSkillDir = Path.Combine(srcBundled, skillName);
+                    foreach (string srcFile in Directory.GetFiles(srcSkillDir, "*", SearchOption.AllDirectories))
+                    {
+                        if (srcFile.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                        string rel = srcFile.Substring(srcSkillDir.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                        string dstFile = Path.Combine(dstBundled, skillName, rel);
+                        Directory.CreateDirectory(Path.GetDirectoryName(dstFile));
+                        File.Copy(srcFile, dstFile);
+                    }
+                }
+
+                AiSkillsDeployer.DeployResult result = AiSkillsDeployer.DeployToProjectRoot(overwriteExisting: true, overrideProjectRoot: tempProject);
+                Assert.That(result.Success, Is.True, result.Message);
+                Assert.That(result.WrittenPaths.Count, Is.EqualTo(18));
+                Assert.That(AiSkillsDeployer.IsDeployed(tempProject), Is.True);
+                Assert.That(AiSkillsDeployer.ReadSkillPreview("stellarframework-ui", tempProject), Does.Contain("StellarUIPanel"));
+            }
+            finally
+            {
+                if (Directory.Exists(tempProject))
+                {
+                    Directory.Delete(tempProject, true);
+                }
+            }
+        }
+
         private static string GetProjectRoot()
         {
             return Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath;
