@@ -38,19 +38,18 @@ namespace StellarFramework.Editor.Modules
             Section("目录");
             if (GUILayout.Button("定位 SettingsKit 目录", GUILayout.Height(28)))
             {
-                string absolutePath = Path.Combine(
-                    Directory.GetParent(Application.dataPath).FullName,
-                    RuntimeFolderPath.Replace('/', Path.DirectorySeparatorChar));
+                string absolutePath = StellarFrameworkPathUtility.ResolveAbsolutePath(RuntimeFolderPath);
                 EditorUtility.RevealInFinder(absolutePath);
             }
         }
 
         private static void OpenAsset(string assetPath)
         {
-            UnityEngine.Object asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(assetPath);
+            string resolvedPath = StellarFrameworkPathUtility.ResolveAssetPath(assetPath);
+            UnityEngine.Object asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(resolvedPath);
             if (asset == null)
             {
-                Debug.LogError($"[SettingsKitHubModule] 未找到资源: {assetPath}");
+                Debug.LogError($"[SettingsKitHubModule] 未找到资源: {resolvedPath}");
                 return;
             }
 
