@@ -79,11 +79,15 @@ def require(condition: bool, message: str) -> None:
         raise ValidationError(message)
 
 
+def is_hidden_tilde_path(path: Path) -> bool:
+    return any(part.endswith("~") for part in path.parts)
+
+
 def iter_asmdefs(root: Path) -> Iterable[Path]:
     assets = root / "Assets"
     if not assets.exists():
         return ()
-    return assets.rglob("*.asmdef")
+    return tuple(p for p in assets.rglob("*.asmdef") if not is_hidden_tilde_path(p))
 
 
 def read_asmdefs(root: Path) -> Dict[str, Tuple[Path, Sequence[str]]]:
@@ -123,7 +127,7 @@ def validate_meta_completeness(root: Path) -> Tuple[int, int]:
     file_count = 0
     directory_count = 0
     for path in assets.rglob("*"):
-        if path.name.endswith(".meta"):
+        if path.name.endswith(".meta") or is_hidden_tilde_path(path):
             continue
         relative = path.relative_to(root).as_posix()
         if path.is_dir():
@@ -216,6 +220,19 @@ def validate_general(root: Path, source_commit: str | None) -> dict:
             f"Unexpected UPM package name: {upm_package.get('name')}")
     require(upm_package.get("version") == manifest.get("version"),
             "General UPM package.json version differs from RELEASE-MANIFEST.json.")
+    require(upm_package.get("license") == "MIT",
+            "General UPM package.json must declare MIT license.")
+    require((root / "LICENSE").is_file(), "Root MIT LICENSE file missing in General.")
+    require((root / "Assets/StellarFramework/LICENSE.md").is_file(), "UPM Assets/StellarFramework/LICENSE.md missing in General.")
+    upm_samples = upm_package.get("samples") or []
+    require(any(isinstance(s, dict) and s.get("path") == "Samples~/TankArena" for s in upm_samples),
+            "General UPM package.json must declare Samples~/TankArena in 'samples'.")
+    require((root / "Assets/StellarFramework/Samples~/TankArena/Scene/FrameworkDemo.unity").is_file(),
+            "UPM Sample TankArena scene missing: Assets/StellarFramework/Samples~/TankArena/Scene/FrameworkDemo.unity")
+    require((root / "Assets/StellarFramework/Samples~/TankArena/Resources/TankArena/demo-config.json").is_file(),
+            "UPM Sample TankArena embedded demo-config.json missing.")
+    require(not (root / "Assets/StellarFramework/Samples").exists(),
+            "Legacy Assets/StellarFramework/Samples must be projected to Samples~ in General so UPM installs stay clean.")
     upm_deps = upm_package.get("dependencies") or {}
     require(
         all(not str(spec).startswith(("http://", "https://", "git+", "file:")) and ".git" not in str(spec)

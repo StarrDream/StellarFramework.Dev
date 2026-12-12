@@ -28,6 +28,7 @@ REPOSITORY_CATALOG = Path("Assets/StellarFramework/KitCatalog/RepositoryReleaseC
 GENERAL_README_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.README.md")
 GENERAL_README_EN_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.README_EN.md")
 GENERAL_AGENTS_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.AGENTS.md")
+LICENSE_SOURCE = Path("LICENSE")
 EXTENSIONS_README_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.Extensions.README.md")
 EXTENSIONS_README_EN_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.Extensions.README_EN.md")
 GENERAL_GITIGNORE_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.gitignore")
@@ -391,6 +392,13 @@ def required_upm_manifest(source_root: Path, base: dict, plan: ProductPlan) -> D
 GENERAL_UPM_PACKAGE_NAME = "com.starrdream.stellarframework"
 GENERAL_UPM_PACKAGE_PATH = "Assets/StellarFramework/package.json"
 GENERAL_UPM_PACKAGE_META_GUID = "8a6c4e1b9f2d4c7ea10b5d3f7c8e9a21"
+GENERAL_UPM_LICENSE_PATH = "Assets/StellarFramework/LICENSE.md"
+GENERAL_UPM_LICENSE_META_GUID = "9b7d5f2c0e3a4d8fb21c6e4a8d9f0b32"
+GENERAL_SAMPLE_SOURCE_PREFIX = "Assets/StellarFramework/Samples/TankArena"
+GENERAL_SAMPLE_UPM_PREFIX = "Assets/StellarFramework/Samples~/TankArena"
+GENERAL_SAMPLE_CONFIG_SRC = "Assets/StreamingAssets/TankArena/demo-config.json"
+GENERAL_SAMPLE_CONFIG_DST = "Assets/StellarFramework/Samples~/TankArena/Resources/TankArena/demo-config.json"
+GENERAL_SAMPLE_CONFIG_META_GUID = "7c5e3a1d8b4f4a6ea90c2d5e6f8b1c43"
 
 
 def build_general_upm_package_json(source_root: Path, base: dict, plan: ProductPlan, release_version: str) -> dict:
@@ -410,9 +418,12 @@ def build_general_upm_package_json(source_root: Path, base: dict, plan: ProductP
         "name": GENERAL_UPM_PACKAGE_NAME,
         "version": release_version,
         "displayName": "StellarFramework",
-        "description": "Modular C# framework for Unity (MSV architecture, UIKit, ResKit, LocalizationKit, AudioKit, SaveKit, SettingsKit, HttpKit, ToolsHub).",
+        "description": "Commercial-grade modular C# framework for Unity (MSV architecture, UIKit 2.0, ResKit 2.0, UIAdaptationKit, LocalizationKit, AudioKit, PoolKit, SaveKit, SettingsKit, ConfigKit, HttpKit, ToolsHub & native AI Skills).",
         "unity": "2022.3",
+        "license": "MIT",
+        "licensesUrl": f"https://github.com/{plan.repository}/blob/main/LICENSE",
         "documentationUrl": f"https://github.com/{plan.repository}",
+        "changelogUrl": f"https://github.com/{plan.repository}/releases",
         "author": {
             "name": "StarrDream",
             "url": f"https://github.com/{plan.repository}",
@@ -425,6 +436,14 @@ def build_general_upm_package_json(source_root: Path, base: dict, plan: ProductP
             "reskit",
             "localization",
             "hotupdate",
+            "ai-skills",
+        ],
+        "samples": [
+            {
+                "displayName": "Tank Arena (Framework Demo)",
+                "description": "Playable MSV + UIKit + ResKit + AudioKit + SaveKit + ConfigKit + LocalizationKit + UIAdaptationKit case study. Import via Package Manager Samples tab, open Scene/FrameworkDemo.unity to play, or delete Assets/Samples/StellarFramework/ anytime to remove.",
+                "path": "Samples~/TankArena",
+            }
         ],
         "dependencies": registry_deps,
     }
@@ -496,7 +515,49 @@ def write_product_files(
 ) -> Tuple[str, ...]:
     files = collect_files(source_root, plan)
     clean_target(target)
-    copy_files(source_root, target, files)
+    if plan.product == "StellarFramework":
+        # Project Samples/TankArena into UPM-native Samples~/TankArena so default UPM
+        # installations stay clean and users can Import / Remove TankArena from Package Manager.
+        projected_files: List[str] = []
+        for relative in files:
+            norm_rel = norm(relative)
+            if norm_rel in (
+                "Assets/StellarFramework/Samples.meta",
+                "Assets/StellarFramework/Samples/TankArena.meta",
+                "Assets/StellarFramework/Samples/README.md",
+                "Assets/StellarFramework/Samples/README.md.meta",
+            ):
+                continue
+            if norm_rel.startswith(GENERAL_SAMPLE_SOURCE_PREFIX + "/"):
+                dest_rel = GENERAL_SAMPLE_UPM_PREFIX + norm_rel[len(GENERAL_SAMPLE_SOURCE_PREFIX):]
+                source = source_root / norm_rel
+                destination = target / dest_rel
+                if not source.exists():
+                    raise ReleaseError(f"Selected source does not exist: {norm_rel}")
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
+                projected_files.append(dest_rel)
+                continue
+            source = source_root / norm_rel
+            destination = target / norm_rel
+            if not source.exists():
+                raise ReleaseError(f"Selected source does not exist: {norm_rel}")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+            projected_files.append(norm_rel)
+
+        # Embed demo-config.json inside Samples~/TankArena/Resources/TankArena/ so imported UPM sample is self-contained.
+        demo_cfg_src = source_root / GENERAL_SAMPLE_CONFIG_SRC
+        if demo_cfg_src.is_file():
+            demo_cfg_dst = target / GENERAL_SAMPLE_CONFIG_DST
+            demo_cfg_dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(demo_cfg_src, demo_cfg_dst)
+            write_text(target / (GENERAL_SAMPLE_CONFIG_DST + ".meta"), render_text_asset_meta(GENERAL_SAMPLE_CONFIG_META_GUID))
+            projected_files.extend([GENERAL_SAMPLE_CONFIG_DST, GENERAL_SAMPLE_CONFIG_DST + ".meta"])
+
+        files = tuple(sorted(set(projected_files)))
+    else:
+        copy_files(source_root, target, files)
     trim_asset_map(target, files)
 
     values = {
@@ -504,9 +565,13 @@ def write_product_files(
         "RELEASE_VERSION": str(release["releaseVersion"]),
     }
     if plan.product == "StellarFramework":
+        license_text = (source_root / LICENSE_SOURCE).read_text(encoding="utf-8")
         write_text(target / "README.md", render_template(source_root / GENERAL_README_TEMPLATE, values))
         write_text(target / "README_EN.md", render_template(source_root / GENERAL_README_EN_TEMPLATE, values))
         write_text(target / "AGENTS.md", render_template(source_root / GENERAL_AGENTS_TEMPLATE, values))
+        write_text(target / "LICENSE", license_text)
+        write_text(target / GENERAL_UPM_LICENSE_PATH, license_text)
+        write_text(target / (GENERAL_UPM_LICENSE_PATH + ".meta"), render_text_asset_meta(GENERAL_UPM_LICENSE_META_GUID))
         write_text(target / ".gitignore", (source_root / GENERAL_GITIGNORE_TEMPLATE).read_text(encoding="utf-8"))
         package_manifest = build_general_manifest(source_root, base, plan)
         write_text(target / "Packages/manifest.json", json.dumps(package_manifest, indent=2) + "\n")
@@ -520,7 +585,15 @@ def write_product_files(
 
     final_files = list(files) + ["README.md", "README_EN.md", ".gitignore", "RELEASE-MANIFEST.json"]
     if plan.product == "StellarFramework":
-        final_files.extend(["AGENTS.md", "Packages/manifest.json", GENERAL_UPM_PACKAGE_PATH, GENERAL_UPM_PACKAGE_PATH + ".meta"])
+        final_files.extend([
+            "AGENTS.md",
+            "LICENSE",
+            GENERAL_UPM_LICENSE_PATH,
+            GENERAL_UPM_LICENSE_PATH + ".meta",
+            "Packages/manifest.json",
+            GENERAL_UPM_PACKAGE_PATH,
+            GENERAL_UPM_PACKAGE_PATH + ".meta",
+        ])
     write_release_manifest(
         target,
         plan,
@@ -546,6 +619,7 @@ def release_inputs(source_root: Path, plan: ProductPlan, files: Sequence[str]) -
             str(GENERAL_README_TEMPLATE),
             str(GENERAL_README_EN_TEMPLATE),
             str(GENERAL_AGENTS_TEMPLATE),
+            str(LICENSE_SOURCE),
             str(GENERAL_GITIGNORE_TEMPLATE),
             "Packages/manifest.json",
         ))
