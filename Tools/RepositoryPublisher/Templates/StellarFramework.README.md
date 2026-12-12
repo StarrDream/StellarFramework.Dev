@@ -16,6 +16,8 @@ Dev 源码提交：[{{SOURCE_COMMIT}}](https://github.com/StarrDream/StellarFram
 https://github.com/StarrDream/StellarFramework.git?path=/Assets/StellarFramework#v{{RELEASE_VERSION}}
 ```
 
+> **零报错开箱说明**：由于 Unity UPM 规范不允许在 `package.json` 中直接写 Git URL 依赖，首次导入空工程时，`UpmDependencyBootstrap` 会自动拉取核心异步依赖 `UniTask`；而 `YooAsset`、`HybridCLR`、`Addressables` 等可选热更插件均已通过 `versionDefines + defineConstraints` 隔离（未安装时 **0 编译报错**），需要时打开 `StellarFramework → Tools Hub → Kit 安装状态` 一键安装即可自动激活。
+
 ### 2. 打开案例工程并按预设导出 `.unitypackage`
 
 在 Unity Hub 中添加并打开本仓库：

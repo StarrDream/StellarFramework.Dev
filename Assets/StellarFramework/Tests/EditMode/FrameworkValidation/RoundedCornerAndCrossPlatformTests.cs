@@ -213,5 +213,31 @@ namespace StellarFramework.Tests.FrameworkValidation
                     $"Runtime asmdef must not hardcode iOS platform lock: {asmdefPath}");
             }
         }
+
+        [Test]
+        public void OptionalThirdPartyAdapters_MustUseDefineConstraintsForZeroErrorUpmInstall()
+        {
+            string projectRoot = Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath;
+            string[] mustBeGated =
+            {
+                "Assets/StellarFramework/Runtime/Kits/Reskit/Loaders/YooAssetLoader/StellarFramework.ResKit.YooAsset.asmdef",
+                "Assets/StellarFramework/Runtime/Kits/Reskit/ContentUpdate/YooAsset/StellarFramework.ResKit.ContentUpdate.YooAsset.asmdef",
+                "Assets/StellarFramework/Editor/StellarToolsHub/Modules/YooAssetBuild/StellarFramework.ToolsHub.YooAssetBuild.Editor.asmdef",
+                "Assets/StellarFramework/Editor/StellarToolsHub/Modules/HotUpdatePublisher/Build/YooAsset/StellarFramework.ToolsHub.HotUpdatePublisher.YooAsset.Editor.asmdef",
+                "Assets/StellarFramework/Editor/StellarToolsHub/Modules/HotUpdatePublisher/Build/HybridCLR/StellarFramework.ToolsHub.HotUpdatePublisher.HybridCLR.Editor.asmdef",
+                "Assets/StellarFramework/Runtime/Kits/Reskit/Loaders/AddressableLoader/StellarFramework.ResKit.Addressables.asmdef",
+                "Assets/StellarFramework/Runtime/Kits/LocalizationKit/Adapters/TMP/StellarFramework.LocalizationKit.TMPAdapter.asmdef"
+            };
+
+            foreach (string relPath in mustBeGated)
+            {
+                string fullPath = Path.Combine(projectRoot, relPath.Replace('/', Path.DirectorySeparatorChar));
+                Assert.That(File.Exists(fullPath), Is.True, $"Missing asmdef: {relPath}");
+                string json = File.ReadAllText(fullPath);
+                Assert.That(json, Does.Contain("\"defineConstraints\""), $"Missing defineConstraints: {relPath}");
+                Assert.That(json, Does.Contain("\"versionDefines\""), $"Missing versionDefines: {relPath}");
+                Assert.That(json, Does.Not.Contain("\"defineConstraints\": []"), $"Empty defineConstraints breaks UPM install: {relPath}");
+            }
+        }
     }
 }

@@ -16,6 +16,8 @@ In Unity, open `Window → Package Manager → + → Add package from git URL...
 https://github.com/StarrDream/StellarFramework.git?path=/Assets/StellarFramework#v{{RELEASE_VERSION}}
 ```
 
+> **Zero-Error UPM Experience**: Because Unity UPM disallows Git URLs in `package.json` dependencies, `UpmDependencyBootstrap` automatically installs the core `UniTask` dependency on first import into a blank project, while optional adapters (`YooAsset`, `HybridCLR`, `Addressables`, `TMP`) are gated via `versionDefines + defineConstraints` (**0 compile errors** when uninstalled) and can be installed in 1 click from `StellarFramework → Tools Hub → Kit 安装状态`.
+
 ### 2. Sample Project & Scenario Presets (`.unitypackage`)
 
 Open this repository in Unity Hub:
