@@ -45,36 +45,45 @@ https://github.com/StarrDream/StellarFramework.git?path=/Assets/StellarFramework
 
 ## 快速预览
 
-框架采用 **MSV（Model / Service / View）** 单向数据流：View 只能通过只读接口读取 Model，写操作统一交给 Service。
+框架采用 **MSV（Model / Service / View）** 单向数据流：View 只能通过只读接口读取 Model，写操作统一交给 Service。Model 可以直接使用原生 C# 属性/集合/事件定义（不强制使用 `BindableKit`，需要响应式订阅时再按需选用 `BindableKit` 即可）。
 
 ```csharp
-// 1. 定义只读契约与 Model
+// 1. 定义只读契约与 Model（原生 C# 写法，不强制依赖 BindableKit）
 public interface IReadOnlyPlayerModel : IReadOnlyModel
 {
-    IReadOnlyBindableProperty<int> Gold { get; }
+    int Gold { get; }
+    event Action<int> GoldChanged;
 }
 
 public sealed class PlayerModel : AbstractModel, IReadOnlyPlayerModel
 {
-    public BindableProperty<int> Gold { get; } = new BindableProperty<int>(100);
-    IReadOnlyBindableProperty<int> IReadOnlyPlayerModel.Gold => Gold;
+    public int Gold { get; private set; } = 100;
+    public event Action<int> GoldChanged;
+
     protected override void OnInit() { }
+
+    public void SetGold(int value)
+    {
+        Gold = value;
+        GoldChanged?.Invoke(Gold);
+    }
 }
 
-// 2. Service 负责状态修改
+// 2. Service 负责业务校验与状态修改
 public sealed class ShopService : AbstractService
 {
     protected override void OnInit() { }
+
     public bool TrySpend(int cost)
     {
         var model = GetModel<PlayerModel>();
-        if (model.Gold.Value < cost) return false;
-        model.Gold.Value -= cost;
+        if (model.Gold < cost) return false;
+        model.SetGold(model.Gold - cost);
         return true;
     }
 }
 
-// 3. View / UIPanel 只读绑定（关闭时自动注销）
+// 3. View / UIPanel 只读订阅（关闭时自动注销；若使用 BindableKit 也可直接 RegisterCleanup）
 public sealed class ShopPanel : StellarUIPanel
 {
     public override IReadOnlyArchitecture Architecture => GameApp.Interface;
@@ -82,7 +91,11 @@ public sealed class ShopPanel : StellarUIPanel
     public override void OnBind()
     {
         var player = this.GetReadOnlyModel<IReadOnlyPlayerModel>();
-        RegisterCleanup(player.Gold.RegisterWithInitValue(v => goldText.text = v.ToString()));
+        void OnGoldChanged(int v) => goldText.text = v.ToString();
+
+        OnGoldChanged(player.Gold);
+        player.GoldChanged += OnGoldChanged;
+        RegisterCleanup(() => player.GoldChanged -= OnGoldChanged);
     }
 }
 ```

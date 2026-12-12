@@ -37,7 +37,7 @@ The framework architecture is MSV: Model, Service, View, managed by `Architectur
 - Model owns application state. Service owns use-case behavior and changes Models. Keep scene objects, Unity UI, and presentation decisions out of Model.
 - View reads state through an `IReadOnlyModel` contract and asks a Service to perform an action. A View should not obtain a mutable Model or change state directly.
 - Views expose `IReadOnlyArchitecture` and use `GetReadOnlyModel<T>()`; there is no `IView.GetModel<T>()` extension in this framework version. Use `GetModel<T>()` from Services, where the architecture grants mutable Model access.
-- A read-only contract must expose read-only members too. For bindable state use `IReadOnlyBindableProperty<T>`; do not expose `BindableProperty<T>`, writable collections, or other mutable objects through the View-facing interface.
+- A read-only contract must expose read-only members too. `BindableKit` is optional—Models may use plain C# read-only properties, `IReadOnlyList<T>`, `IReadOnlyDictionary<K, V>`, C# events, or `EventKit`. When using `BindableKit`, expose `IReadOnlyBindableProperty<T>` / `IReadOnlyBindableList<T>` / `IReadOnlyBindableDictionary<K, V>` and never expose mutable `BindableProperty<T>` or writable collections through the View-facing interface.
 - Bind and unbind View observers with the existing `StellarView` lifecycle. Avoid duplicate subscriptions and respect unregister handles.
 - The current architecture is MSV. Do not introduce a Command layer or an event/command queue unless the user asks for that architectural change.
 
