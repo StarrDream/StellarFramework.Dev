@@ -418,7 +418,7 @@ def build_general_upm_package_json(source_root: Path, base: dict, plan: ProductP
         "name": GENERAL_UPM_PACKAGE_NAME,
         "version": release_version,
         "displayName": "StellarFramework",
-        "description": "Commercial-grade modular C# framework for Unity (MSV architecture, UIKit 2.0, ResKit 2.0, UIAdaptationKit, LocalizationKit, AudioKit, PoolKit, SaveKit, SettingsKit, ConfigKit, HttpKit, ToolsHub & native AI Skills).",
+        "description": "Out-of-the-box modular C# framework for Unity with MSV architecture, standalone Kits (UIKit, ResKit, UIAdaptationKit, LocalizationKit, AudioKit, PoolKit, SaveKit, SettingsKit, ConfigKit, HttpKit), ToolsHub, and optional AI Skills.",
         "unity": "2022.3",
         "license": "MIT",
         "licensesUrl": f"https://github.com/{plan.repository}/blob/main/LICENSE",
