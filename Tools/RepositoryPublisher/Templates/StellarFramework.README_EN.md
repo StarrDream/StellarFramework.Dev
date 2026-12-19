@@ -151,8 +151,8 @@ Use `StellarFramework → Tools Hub → New Project Setup` to scaffold a starter
 
 Open `StellarFramework → Tools Hub` (`Ctrl+Shift+T`):
 
-- **Modern Workbench**: Adapts to Unity Dark/Light skins with instant **中文 / EN** language switching across the ToolsHub shell and all built-in / Kit modules.
-- **Dedicated StellarFramework MCP Server**: Zero-dependency local Streamable HTTP MCP server (default `http://127.0.0.1:8095/mcp` + `/health`). Toggle the server, copy the endpoint URL, or switch Read-Only (`RO / RW`) mode directly from the topbar; configure tool groups (inspection, docs, MSV audit, scaffolding) and copy ready-to-paste configs for Antigravity, Cursor, Claude Code, and Codex in the **Stellar MCP Server** tab.
+- **Modern Workbench & Custom Ordering**: Adapts to Unity Dark/Light skins with instant **中文 / EN** language switching across the ToolsHub shell and all built-in / Kit modules, plus frequency-based default sorting and persistent user-customizable group/module ordering.
+- **Dedicated StellarFramework MCP Server**: Zero-dependency local Streamable HTTP MCP server (auto-probing ports `10010–10019` + `/health`). Unified with AI Skills in the **`AI & MCP Hub`** tab with one-click copy configs (Antigravity, Cursor, Claude Code, Codex), Read-Only (`RO / RW`) mode, and 23 tools covering both **Editor Kit workflows** (project/MSV scaffolding, `UIKitCodeGen`, `SingletonRegister`, `AssetsMap`, UPM install, MSV audit) and **Play Mode Runtime Kits** (`UIKit`, `AudioKit`, `TimeKit`, `SaveKit`, `SettingsKit` live snapshot & control).
 - **Auto-Check & UPM Self-Update**: Automatically checks GitHub Releases on startup (24h cooldown) and displays a compact banner when a new version is published—supporting one-click UPM updates, manual checks, and ignoring a specific release.
 - **Optional AI Skills**: Bundles `AGENTS.md`, 6 domain Skills, and 11 stdlib-only Python 3 inspection/audit scripts deployable to `.agents/skills/` from `Tools Hub → AI Skills Assistant`.
 

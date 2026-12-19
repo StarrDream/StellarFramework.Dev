@@ -4,7 +4,7 @@
 
 # StellarFramework.Dev
 
-StellarFramework **2.1.0** 开发源仓（[English](README_EN.md) · [发布仓 StellarFramework](https://github.com/StarrDream/StellarFramework) · [更新日志](CHANGELOG.md)）
+StellarFramework **2.1.1** 开发源仓（[English](README_EN.md) · [发布仓 StellarFramework](https://github.com/StarrDream/StellarFramework) · [更新日志](CHANGELOG.md)）
 
 ## 框架主体介绍
 

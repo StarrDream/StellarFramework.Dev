@@ -95,12 +95,39 @@ namespace StellarFramework.Tests.FrameworkValidation
                 var result = infoTool.Handler(new Dictionary<string, object>()) as Dictionary<string, object>;
                 Assert.That(result, Is.Not.Null);
                 Assert.That(result["framework"], Is.EqualTo("StellarFramework"));
+
+                Assert.That(StellarMcpSettings.DefaultPort, Is.EqualTo(10010));
+                Assert.That(StellarMcpSettings.MinPort, Is.EqualTo(10010));
+                Assert.That(StellarMcpSettings.MaxPort, Is.EqualTo(10019));
+                Assert.That(StellarMcpTools.FindTool("generate_uikit_binding"), Is.Not.Null);
+                Assert.That(StellarMcpTools.FindTool("generate_singleton_registry"), Is.Not.Null);
+                Assert.That(StellarMcpTools.FindTool("generate_asset_map"), Is.Not.Null);
+                Assert.That(StellarMcpTools.FindTool("inspect_runtime_kits"), Is.Not.Null);
+                Assert.That(StellarMcpTools.FindTool("invoke_runtime_kit"), Is.Not.Null);
             }
             finally
             {
                 StellarMcpSettings.ReadOnlyMode = originalReadOnly;
                 StellarMcpSettings.EnableInspectionTools = originalInspection;
                 StellarMcpSettings.EnableActionTools = originalActions;
+            }
+        }
+
+        [Test]
+        public void ToolsHubOrderSettings_MovesAndPersistsCustomGroupOrder()
+        {
+            string[] groups = { "Start Here", "资源管理", "框架核心" };
+            try
+            {
+                ToolsHubOrderSettings.ResetAll(groups);
+                Assert.That(ToolsHubOrderSettings.MoveGroup(groups, "框架核心", -1), Is.True);
+                List<string> sorted = ToolsHubOrderSettings.SortGroups(groups, g => System.Array.IndexOf(groups, g));
+                Assert.That(sorted[1], Is.EqualTo("框架核心"));
+                Assert.That(sorted[2], Is.EqualTo("资源管理"));
+            }
+            finally
+            {
+                ToolsHubOrderSettings.ResetAll(groups);
             }
         }
     }

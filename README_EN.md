@@ -4,7 +4,7 @@
 
 # StellarFramework.Dev
 
-Development source for StellarFramework **2.1.0** ([简体中文](README.md) · [Consumer Repo StellarFramework](https://github.com/StarrDream/StellarFramework) · [Changelog](CHANGELOG.md)).
+Development source for StellarFramework **2.1.1** ([简体中文](README.md) · [Consumer Repo StellarFramework](https://github.com/StarrDream/StellarFramework) · [Changelog](CHANGELOG.md)).
 
 ## Framework overview
 
