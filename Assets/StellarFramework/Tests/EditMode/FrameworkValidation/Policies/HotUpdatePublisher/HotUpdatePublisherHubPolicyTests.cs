@@ -31,9 +31,9 @@ namespace StellarFramework.Tests.FrameworkValidation
                 .And.Contain("发布目标").And.Contain("发布记录").And.Contain("高级设置"));
             Assert.That(source, Does.Contain("模拟发布（不上传）").And.Contain("构建并发布"));
             Assert.That(source, Does.Contain("本机或已挂载目录").And.Contain("OpenFolderPanel"));
-            Assert.That(CountOccurrences(source, "GUILayout.Button(new GUIContent(\"模拟发布（不上传）\"") , Is.EqualTo(1));
-            Assert.That(CountOccurrences(source, "GUILayout.Button(new GUIContent(\"仅构建与检查\"") , Is.EqualTo(1));
-            Assert.That(CountOccurrences(source, "GUILayout.Button(new GUIContent(\"构建并发布\"") , Is.EqualTo(1));
+            Assert.That(CountOccurrences(source, "L(\"模拟发布（不上传）\""), Is.EqualTo(1));
+            Assert.That(CountOccurrences(source, "L(\"仅构建与检查\""), Is.EqualTo(1));
+            Assert.That(CountOccurrences(source, "L(\"构建并发布\""), Is.EqualTo(1));
         }
 
         [Test]

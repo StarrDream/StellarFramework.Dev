@@ -1,6 +1,10 @@
+<p align="center">
+  <img src=".github/assets/stellarframework-banner.jpg" alt="StellarFramework" width="100%" />
+</p>
+
 # StellarFramework.Dev
 
-Development source for StellarFramework 1.0.4.
+Development source for StellarFramework **2.1.0** ([简体中文](README.md) · [Consumer Repo StellarFramework](https://github.com/StarrDream/StellarFramework) · [Changelog](CHANGELOG.md)).
 
 ## Framework overview
 

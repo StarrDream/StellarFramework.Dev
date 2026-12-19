@@ -1,6 +1,10 @@
+<p align="center">
+  <img src=".github/assets/stellarframework-banner.jpg" alt="StellarFramework" width="100%" />
+</p>
+
 # StellarFramework.Dev
 
-StellarFramework 1.0.4 开发源仓
+StellarFramework **2.1.0** 开发源仓（[English](README_EN.md) · [发布仓 StellarFramework](https://github.com/StarrDream/StellarFramework) · [更新日志](CHANGELOG.md)）
 
 ## 框架主体介绍
 

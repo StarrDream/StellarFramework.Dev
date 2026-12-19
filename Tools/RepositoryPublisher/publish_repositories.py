@@ -28,6 +28,17 @@ REPOSITORY_CATALOG = Path("Assets/StellarFramework/KitCatalog/RepositoryReleaseC
 GENERAL_README_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.README.md")
 GENERAL_README_EN_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.README_EN.md")
 GENERAL_AGENTS_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.AGENTS.md")
+GENERAL_CONTRIBUTING_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.CONTRIBUTING.md")
+GENERAL_SECURITY_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.SECURITY.md")
+GENERAL_CHANGELOG_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.CHANGELOG.md")
+GENERAL_GITHUB_TEMPLATE_DIR = Path("Tools/RepositoryPublisher/Templates/github")
+GENERAL_GITHUB_STATIC_FILES = (
+    ("ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/bug_report.yml"),
+    ("ISSUE_TEMPLATE/feature_request.yml", ".github/ISSUE_TEMPLATE/feature_request.yml"),
+    ("ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/config.yml"),
+    ("PULL_REQUEST_TEMPLATE.md", ".github/PULL_REQUEST_TEMPLATE.md"),
+    ("assets/stellarframework-banner.jpg", ".github/assets/stellarframework-banner.jpg"),
+)
 LICENSE_SOURCE = Path("LICENSE")
 EXTENSIONS_README_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.Extensions.README.md")
 EXTENSIONS_README_EN_TEMPLATE = Path("Tools/RepositoryPublisher/Templates/StellarFramework.Extensions.README_EN.md")
@@ -569,6 +580,16 @@ def write_product_files(
         write_text(target / "README.md", render_template(source_root / GENERAL_README_TEMPLATE, values))
         write_text(target / "README_EN.md", render_template(source_root / GENERAL_README_EN_TEMPLATE, values))
         write_text(target / "AGENTS.md", render_template(source_root / GENERAL_AGENTS_TEMPLATE, values))
+        write_text(target / "CONTRIBUTING.md", render_template(source_root / GENERAL_CONTRIBUTING_TEMPLATE, values))
+        write_text(target / "SECURITY.md", render_template(source_root / GENERAL_SECURITY_TEMPLATE, values))
+        write_text(target / "CHANGELOG.md", render_template(source_root / GENERAL_CHANGELOG_TEMPLATE, values))
+        for src_rel, dst_rel in GENERAL_GITHUB_STATIC_FILES:
+            src_path = source_root / GENERAL_GITHUB_TEMPLATE_DIR / src_rel
+            dst_path = target / dst_rel
+            if not src_path.is_file():
+                raise ReleaseError(f"Missing GitHub template asset: {src_path}")
+            dst_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_path, dst_path)
         write_text(target / "LICENSE", license_text)
         write_text(target / GENERAL_UPM_LICENSE_PATH, license_text)
         write_text(target / (GENERAL_UPM_LICENSE_PATH + ".meta"), render_text_asset_meta(GENERAL_UPM_LICENSE_META_GUID))
@@ -587,6 +608,9 @@ def write_product_files(
     if plan.product == "StellarFramework":
         final_files.extend([
             "AGENTS.md",
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+            "CHANGELOG.md",
             "LICENSE",
             GENERAL_UPM_LICENSE_PATH,
             GENERAL_UPM_LICENSE_PATH + ".meta",
@@ -594,6 +618,7 @@ def write_product_files(
             GENERAL_UPM_PACKAGE_PATH,
             GENERAL_UPM_PACKAGE_PATH + ".meta",
         ])
+        final_files.extend(dst_rel for _, dst_rel in GENERAL_GITHUB_STATIC_FILES)
     write_release_manifest(
         target,
         plan,
@@ -619,10 +644,17 @@ def release_inputs(source_root: Path, plan: ProductPlan, files: Sequence[str]) -
             str(GENERAL_README_TEMPLATE),
             str(GENERAL_README_EN_TEMPLATE),
             str(GENERAL_AGENTS_TEMPLATE),
+            str(GENERAL_CONTRIBUTING_TEMPLATE),
+            str(GENERAL_SECURITY_TEMPLATE),
+            str(GENERAL_CHANGELOG_TEMPLATE),
             str(LICENSE_SOURCE),
             str(GENERAL_GITIGNORE_TEMPLATE),
             "Packages/manifest.json",
         ))
+        inputs.update(
+            str(GENERAL_GITHUB_TEMPLATE_DIR / src_rel)
+            for src_rel, _ in GENERAL_GITHUB_STATIC_FILES
+        )
     else:
         inputs.update((
             str(EXTENSIONS_README_TEMPLATE),

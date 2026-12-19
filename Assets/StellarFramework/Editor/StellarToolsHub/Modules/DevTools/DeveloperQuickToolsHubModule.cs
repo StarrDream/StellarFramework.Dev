@@ -19,7 +19,9 @@ namespace StellarFramework.Editor.DevTools
         private float _customTimeScale = 1f;
 
         public override string Icon => "d_SceneViewTools";
-        public override string Description => "管理个人场景收藏、最近打开、调试倍速和常用本机开发入口。";
+        public override string Description => L(
+            "管理个人场景收藏、最近打开、调试倍速和常用本机开发入口。",
+            "Manage personal scene favorites, recent scenes, debug time scale, and common local developer shortcuts.");
 
         public override void OnEnable()
         {
@@ -43,30 +45,30 @@ namespace StellarFramework.Editor.DevTools
 
         private void DrawStatus()
         {
-            Section("当前状态");
+            Section(L("当前状态", "Current Status"));
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                EditorGUILayout.LabelField("当前场景", DeveloperQuickToolsSceneService.CurrentSceneName);
-                EditorGUILayout.LabelField("场景路径", string.IsNullOrEmpty(DeveloperQuickToolsSceneService.CurrentScenePath)
-                    ? "当前场景尚未保存"
+                EditorGUILayout.LabelField(L("当前场景", "Active Scene"), DeveloperQuickToolsSceneService.CurrentSceneName);
+                EditorGUILayout.LabelField(L("场景路径", "Scene Path"), string.IsNullOrEmpty(DeveloperQuickToolsSceneService.CurrentScenePath)
+                    ? L("当前场景尚未保存", "Active scene is unsaved")
                     : DeveloperQuickToolsSceneService.CurrentScenePath);
-                EditorGUILayout.LabelField("当前倍速", DeveloperQuickToolsTime.CurrentLabel);
+                EditorGUILayout.LabelField(L("当前倍速", "Current Time Scale"), DeveloperQuickToolsTime.CurrentLabel);
                 DeveloperQuickToolsStore.Preferences.CompactToolbar =
-                    EditorGUILayout.ToggleLeft("SceneView 工具条使用紧凑模式", DeveloperQuickToolsStore.Preferences.CompactToolbar);
+                    EditorGUILayout.ToggleLeft(L("SceneView 工具条使用紧凑模式", "Use compact mode for SceneView toolbar"), DeveloperQuickToolsStore.Preferences.CompactToolbar);
 
                 using (new GUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("保存个人工具配置", GUILayout.Height(24)))
+                    if (GUILayout.Button(L("保存个人工具配置", "Save Personal Settings"), GUILayout.Height(24)))
                     {
                         DeveloperQuickToolsStore.Save();
                         SceneView.RepaintAll();
-                        Window.ShowNotification(new GUIContent("个人工具配置已保存"));
+                        Window.ShowNotification(new GUIContent(L("个人工具配置已保存", "Personal tool settings saved")));
                     }
 #if UNITY_2021_2_OR_NEWER
-                    if (GUILayout.Button("在 Scene 视图显示悬浮栏", GUILayout.Height(24)))
+                    if (GUILayout.Button(L("在 Scene 视图显示悬浮栏", "Show SceneView Overlay"), GUILayout.Height(24)))
                     {
                         DeveloperQuickToolsOverlay.SetOverlayVisible(true);
-                        Window.ShowNotification(new GUIContent("已呼出 SceneView「星河开发工具」悬浮栏"));
+                        Window.ShowNotification(new GUIContent(L("已呼出 SceneView「星河开发工具」悬浮栏", "Shown SceneView 'Stellar Dev Tools' overlay")));
                     }
 #endif
                 }
@@ -75,25 +77,25 @@ namespace StellarFramework.Editor.DevTools
 
         private void DrawSceneActions()
         {
-            Section("场景快捷操作");
+            Section(L("场景快捷操作", "Scene Quick Actions"));
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 using (new GUILayout.HorizontalScope())
                 {
                     string favoriteLabel = DeveloperQuickToolsSceneService.IsCurrentSceneFavorite()
-                        ? "取消收藏当前场景"
-                        : "收藏当前场景";
+                        ? L("取消收藏当前场景", "Unfavorite Active Scene")
+                        : L("收藏当前场景", "Favorite Active Scene");
                     if (PrimaryButton(favoriteLabel, GUILayout.Height(28)))
                     {
                         DeveloperQuickToolsSceneService.ToggleCurrentSceneFavorite();
                     }
 
-                    if (GUILayout.Button("重新打开当前场景", GUILayout.Height(28)))
+                    if (GUILayout.Button(L("重新打开当前场景", "Reload Active Scene"), GUILayout.Height(28)))
                     {
                         DeveloperQuickToolsSceneService.ReloadActiveScene();
                     }
 
-                    if (GUILayout.Button("定位当前场景资源", GUILayout.Height(28)))
+                    if (GUILayout.Button(L("定位当前场景资源", "Ping Active Scene Asset"), GUILayout.Height(28)))
                     {
                         DeveloperQuickToolsSceneService.PingCurrentScene();
                     }
@@ -101,23 +103,27 @@ namespace StellarFramework.Editor.DevTools
 
                 using (new GUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("打开当前场景目录", GUILayout.Height(26)))
+                    if (GUILayout.Button(L("打开当前场景目录", "Reveal Active Scene Folder"), GUILayout.Height(26)))
                     {
                         DeveloperQuickToolsSceneService.RevealCurrentSceneFolder();
                     }
 
-                    EditorGUILayout.HelpBox("快捷切换只显示业务工程场景，不显示 StellarFramework 框架自带样例场景。", MessageType.Info);
+                    EditorGUILayout.HelpBox(
+                        L("快捷切换只显示业务工程场景，不显示 StellarFramework 框架自带样例场景。",
+                            "Quick switch only lists project scenes and excludes built-in StellarFramework sample scenes."),
+                        MessageType.Info);
                 }
             }
         }
 
         private void DrawTimeScale()
         {
-            Section("倍速调试");
+            Section(L("倍速调试", "Time Scale Debugging"));
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 EditorGUILayout.HelpBox(
-                    "倍速会同步设置 Time.timeScale 与 Time.fixedDeltaTime。退出 PlayMode 时自动恢复 1x 和原始 fixedDeltaTime。",
+                    L("倍速会同步设置 Time.timeScale 与 Time.fixedDeltaTime。退出 PlayMode 时自动恢复 1x 和原始 fixedDeltaTime。",
+                        "Time scale updates both Time.timeScale and Time.fixedDeltaTime, and automatically resets to 1x and the original fixedDeltaTime when exiting Play Mode."),
                     MessageType.Info);
 
                 using (new GUILayout.HorizontalScope())
@@ -134,27 +140,27 @@ namespace StellarFramework.Editor.DevTools
 
                 using (new GUILayout.HorizontalScope())
                 {
-                    _customTimeScale = EditorGUILayout.Slider("自定义倍速", _customTimeScale, 0f, 100f);
-                    if (GUILayout.Button("应用", GUILayout.Width(80)))
+                    _customTimeScale = EditorGUILayout.Slider(L("自定义倍速", "Custom Time Scale"), _customTimeScale, 0f, 100f);
+                    if (GUILayout.Button(L("应用", "Apply"), GUILayout.Width(80)))
                     {
                         DeveloperQuickToolsTime.SetTimeScale(_customTimeScale, true);
                     }
 
-                    if (GUILayout.Button("恢复 1x", GUILayout.Width(80)))
+                    if (GUILayout.Button(L("恢复 1x", "Reset 1x"), GUILayout.Width(80)))
                     {
                         DeveloperQuickToolsTime.SetTimeScale(1f, true);
                         _customTimeScale = 1f;
                     }
                 }
 
-                EditorGUILayout.LabelField("预设", string.Join(" / ",
+                EditorGUILayout.LabelField(L("预设", "Presets"), string.Join(" / ",
                     DeveloperQuickToolsStore.Preferences.TimeScalePresets.Select(DeveloperQuickToolsTime.FormatTimeScale)));
             }
         }
 
         private void DrawFavoriteGroups()
         {
-            Section("个人场景收藏");
+            Section(L("个人场景收藏", "Personal Scene Favorites"));
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 EnsureSelectedGroup();
@@ -163,17 +169,17 @@ namespace StellarFramework.Editor.DevTools
                     .ToArray();
 
                 int selectedIndex = Mathf.Max(0, Array.IndexOf(groupNames, _selectedGroupName));
-                selectedIndex = EditorGUILayout.Popup("当前分组", selectedIndex, groupNames);
+                selectedIndex = EditorGUILayout.Popup(L("当前分组", "Active Group"), selectedIndex, groupNames);
                 if (groupNames.Length > 0) _selectedGroupName = groupNames[selectedIndex];
 
                 using (new GUILayout.HorizontalScope())
                 {
-                    _newGroupName = EditorGUILayout.TextField("新分组", _newGroupName);
-                    if (GUILayout.Button("新增分组", GUILayout.Width(100)))
+                    _newGroupName = EditorGUILayout.TextField(L("新分组", "New Group"), _newGroupName);
+                    if (GUILayout.Button(L("新增分组", "Add Group"), GUILayout.Width(100)))
                     {
                         if (string.IsNullOrWhiteSpace(_newGroupName))
                         {
-                            Window.ShowNotification(new GUIContent("分组名称不能为空"));
+                            Window.ShowNotification(new GUIContent(L("分组名称不能为空", "Group name cannot be empty")));
                         }
                         else
                         {
@@ -183,9 +189,13 @@ namespace StellarFramework.Editor.DevTools
                         }
                     }
 
-                    if (GUILayout.Button("删除分组", GUILayout.Width(100)))
+                    if (GUILayout.Button(L("删除分组", "Delete Group"), GUILayout.Width(100)))
                     {
-                        if (EditorUtility.DisplayDialog("删除收藏分组", $"确定删除分组“{_selectedGroupName}”吗？", "删除", "取消"))
+                        if (EditorUtility.DisplayDialog(
+                            L("删除收藏分组", "Delete Favorite Group"),
+                            L("确定删除分组“{0}”吗？", "Delete group \"{0}\"?", _selectedGroupName),
+                            L("删除", "Delete"),
+                            L("取消", "Cancel")))
                         {
                             DeveloperQuickToolsStore.RemoveGroup(_selectedGroupName);
                             EnsureSelectedGroup();
@@ -204,7 +214,10 @@ namespace StellarFramework.Editor.DevTools
 
                 if (favoriteScenes.Count == 0)
                 {
-                    EditorGUILayout.HelpBox("当前分组还没有收藏场景。可以从当前场景或下方工程场景列表加入。", MessageType.Info);
+                    EditorGUILayout.HelpBox(
+                        L("当前分组还没有收藏场景。可以从当前场景或下方工程场景列表加入。",
+                            "No favorite scenes in this group yet. Add the active scene or choose from Project Scenes below."),
+                        MessageType.Info);
                 }
                 else
                 {
@@ -214,7 +227,7 @@ namespace StellarFramework.Editor.DevTools
                             () => DeveloperQuickToolsSceneService.OpenScene(scene),
                             () => DeveloperQuickToolsSceneService.PingScene(DeveloperQuickToolsSceneService.ResolvePath(scene)),
                             () => DeveloperQuickToolsSceneService.RemoveFavoriteScene(scene),
-                            "取消收藏");
+                            L("取消收藏", "Unfavorite"));
                     }
                 }
 
@@ -224,20 +237,20 @@ namespace StellarFramework.Editor.DevTools
 
         private void DrawRecentScenes()
         {
-            Section("最近打开");
+            Section(L("最近打开", "Recent Scenes"));
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 DeveloperQuickToolsStore.Preferences.RecentLimit =
-                    EditorGUILayout.IntSlider("记录数量", DeveloperQuickToolsStore.Preferences.RecentLimit, 3, 50);
+                    EditorGUILayout.IntSlider(L("记录数量", "History Limit"), DeveloperQuickToolsStore.Preferences.RecentLimit, 3, 50);
 
                 using (new GUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("保存数量设置", GUILayout.Height(24)))
+                    if (GUILayout.Button(L("保存数量设置", "Save Limit"), GUILayout.Height(24)))
                     {
                         DeveloperQuickToolsStore.Save();
                     }
 
-                    if (GUILayout.Button("清空最近打开", GUILayout.Height(24)))
+                    if (GUILayout.Button(L("清空最近打开", "Clear Recent"), GUILayout.Height(24)))
                     {
                         DeveloperQuickToolsStore.Preferences.RecentScenes.Clear();
                         DeveloperQuickToolsStore.Save();
@@ -253,17 +266,18 @@ namespace StellarFramework.Editor.DevTools
                         {
                             DeveloperQuickToolsStore.Preferences.RecentScenes.Remove(scene);
                             DeveloperQuickToolsStore.Save();
-                        });
+                        },
+                        L("移除", "Remove"));
                 }
             }
         }
 
         private void DrawProjectScenes()
         {
-            Section("工程场景列表");
+            Section(L("工程场景列表", "Project Scenes"));
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                _sceneSearch = EditorGUILayout.TextField("搜索场景", _sceneSearch);
+                _sceneSearch = EditorGUILayout.TextField(L("搜索场景", "Search Scenes"), _sceneSearch);
                 List<DeveloperQuickSceneReference> scenes = DeveloperQuickToolsSceneService.GetAllProjectScenes();
                 List<DeveloperQuickSceneReference> frameworkScenes = DeveloperQuickToolsSceneService.GetFrameworkScenes();
                 if (!string.IsNullOrWhiteSpace(_sceneSearch))
@@ -284,7 +298,7 @@ namespace StellarFramework.Editor.DevTools
                 if (frameworkScenes.Count > 0)
                 {
                     GUILayout.Space(6);
-                    EditorGUILayout.LabelField("StellarFramework 框架场景", EditorStyles.miniBoldLabel);
+                    EditorGUILayout.LabelField(L("StellarFramework 框架场景", "StellarFramework Scenes"), EditorStyles.miniBoldLabel);
                     DrawSceneRows(frameworkScenes);
                 }
 
@@ -294,30 +308,34 @@ namespace StellarFramework.Editor.DevTools
 
         private void DrawLocalUtilities()
         {
-            Section("本机调试工具");
+            Section(L("本机调试工具", "Local Debug Utilities"));
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 using (new GUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("打开 persistentDataPath", GUILayout.Height(28)))
+                    if (GUILayout.Button(L("打开 persistentDataPath", "Open persistentDataPath"), GUILayout.Height(28)))
                     {
                         DeveloperQuickToolsSceneService.OpenPersistentDataPath();
                     }
 
-                    if (GUILayout.Button("打开当前场景目录", GUILayout.Height(28)))
+                    if (GUILayout.Button(L("打开当前场景目录", "Reveal Active Scene Folder"), GUILayout.Height(28)))
                     {
                         DeveloperQuickToolsSceneService.RevealCurrentSceneFolder();
                     }
 
-                    if (DangerButton("清理 PlayerPrefs", GUILayout.Height(28)))
+                    if (DangerButton(L("清理 PlayerPrefs", "Clear PlayerPrefs"), GUILayout.Height(28)))
                     {
                         DeveloperQuickToolsSceneService.ClearPlayerPrefsWithConfirm();
                     }
                 }
 
-                if (GUILayout.Button("重置开发者快捷工具个人配置", GUILayout.Height(28)))
+                if (GUILayout.Button(L("重置开发者快捷工具个人配置", "Reset Developer Quick Tools Settings"), GUILayout.Height(28)))
                 {
-                    if (EditorUtility.DisplayDialog("重置个人配置", "确定重置场景收藏、最近打开和倍速预设吗？", "重置", "取消"))
+                    if (EditorUtility.DisplayDialog(
+                        L("重置个人配置", "Reset Personal Settings"),
+                        L("确定重置场景收藏、最近打开和倍速预设吗？", "Reset scene favorites, recent scenes, and time scale presets?"),
+                        L("重置", "Reset"),
+                        L("取消", "Cancel")))
                     {
                         DeveloperQuickToolsStore.Reset();
                         EnsureSelectedGroup();
@@ -335,6 +353,7 @@ namespace StellarFramework.Editor.DevTools
         {
             string path = DeveloperQuickToolsSceneService.ResolvePath(scene);
             bool valid = !string.IsNullOrEmpty(path);
+            string effectiveRemoveLabel = removeLabel == "移除" ? L("移除", "Remove") : removeLabel;
 
             using (new GUILayout.HorizontalScope())
             {
@@ -344,15 +363,15 @@ namespace StellarFramework.Editor.DevTools
                     open?.Invoke();
                 }
 
-                GUILayout.Label(valid ? path : $"{scene.Path}（已失效）", EditorStyles.miniLabel);
+                GUILayout.Label(valid ? path : L("{0}（已失效）", "{0} (Missing)", scene.Path), EditorStyles.miniLabel);
 
-                if (GUILayout.Button("定位", EditorStyles.miniButtonMid, GUILayout.Width(48)))
+                if (GUILayout.Button(L("定位", "Ping"), EditorStyles.miniButtonMid, GUILayout.Width(48)))
                 {
                     ping?.Invoke();
                 }
 
                 GUI.enabled = true;
-                if (GUILayout.Button(removeLabel, EditorStyles.miniButtonRight, GUILayout.Width(54)))
+                if (GUILayout.Button(effectiveRemoveLabel, EditorStyles.miniButtonRight, GUILayout.Width(72)))
                 {
                     removeOrFavorite?.Invoke();
                 }
@@ -378,7 +397,7 @@ namespace StellarFramework.Editor.DevTools
                             DeveloperQuickToolsSceneService.AddFavoriteScene(_selectedGroupName, DeveloperQuickToolsSceneService.ResolvePath(scene));
                         }
                     },
-                    isFavorite ? "取消收藏" : "收藏");
+                    isFavorite ? L("取消收藏", "Unfavorite") : L("收藏", "Favorite"));
             }
         }
 

@@ -223,6 +223,13 @@ def validate_general(root: Path, source_commit: str | None) -> dict:
     require(upm_package.get("license") == "MIT",
             "General UPM package.json must declare MIT license.")
     require((root / "LICENSE").is_file(), "Root MIT LICENSE file missing in General.")
+    require((root / "CONTRIBUTING.md").is_file(), "Root CONTRIBUTING.md missing in General.")
+    require((root / "SECURITY.md").is_file(), "Root SECURITY.md missing in General.")
+    require((root / "CHANGELOG.md").is_file(), "Root CHANGELOG.md missing in General.")
+    require((root / ".github/ISSUE_TEMPLATE/bug_report.yml").is_file(), "GitHub bug_report template missing in General.")
+    require((root / ".github/ISSUE_TEMPLATE/feature_request.yml").is_file(), "GitHub feature_request template missing in General.")
+    require((root / ".github/PULL_REQUEST_TEMPLATE.md").is_file(), "GitHub PR template missing in General.")
+    require((root / ".github/assets/stellarframework-banner.jpg").is_file(), "README banner asset missing in General.")
     require((root / "Assets/StellarFramework/LICENSE.md").is_file(), "UPM Assets/StellarFramework/LICENSE.md missing in General.")
     upm_samples = upm_package.get("samples") or []
     require(any(isinstance(s, dict) and s.get("path") == "Samples~/TankArena" for s in upm_samples),

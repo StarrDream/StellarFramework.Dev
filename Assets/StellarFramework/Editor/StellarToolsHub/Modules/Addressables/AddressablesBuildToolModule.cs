@@ -130,33 +130,38 @@ namespace StellarFramework.Editor.Modules
         private AddressablesPlayerBuildResult _lastBuildResult;
 
         public override string Icon => "d_Folder Icon";
-        public override string Description =>
-            "配置和构建本地 Addressables 内容。Addressables 在 StellarFramework 中只作为 ResKit 加载后端；内容热更新请使用 YooAsset。";
+        public override string Description => L(
+            "配置和构建本地 Addressables 内容。Addressables 在 StellarFramework 中只作为 ResKit 加载后端；内容热更新请使用 YooAsset。",
+            "Configure and build local Addressables content. Addressables serves only as a ResKit loading backend in StellarFramework; use YooAsset for content hot updates.");
 
         public override void OnGUI()
         {
             EditorGUILayout.HelpBox(
-                "Addressables 只负责 Load/Release 与本地内容构建。这里不提供 catalog 热更新、DLL 发布或 HybridCLR 编排。需要版本、下载、缓存和内容热更新时请使用 ResKit 内容更新 Provider；代码热更由可选的 ResKit.CodeUpdate.HybridCLR Provider 负责。",
+                L("Addressables 只负责 Load/Release 与本地内容构建。这里不提供 catalog 热更新、DLL 发布或 HybridCLR 编排。需要版本、下载、缓存和内容热更新时请使用 ResKit 内容更新 Provider；代码热更由可选的 ResKit.CodeUpdate.HybridCLR Provider 负责。",
+                  "Addressables handles Load/Release and local content builds only. Catalog hot-update, DLL publishing, and HybridCLR orchestration are not provided here. Use a ResKit content update provider for versioning/downloads/caching, and the optional ResKit.CodeUpdate.HybridCLR provider for code hot updates."),
                 MessageType.Info);
 
             AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
-            EditorGUILayout.LabelField("Settings", settings != null ? settings.name : "未创建");
+            EditorGUILayout.LabelField("Settings", settings != null ? settings.name : L("未创建", "Not Created"));
             if (settings != null)
             {
                 EditorGUILayout.LabelField("Active Profile", settings.activeProfileId ?? string.Empty);
-                EditorGUILayout.LabelField("Build Remote Catalog", settings.BuildRemoteCatalog ? "开启（不符合当前框架约定）" : "关闭");
+                EditorGUILayout.LabelField("Build Remote Catalog",
+                    settings.BuildRemoteCatalog
+                        ? L("开启（不符合当前框架约定）", "Enabled (Not recommended by framework)")
+                        : L("关闭", "Disabled"));
             }
 
             GUILayout.Space(8);
             using (new GUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("创建 / 读取 Settings", GUILayout.Height(30)))
+                if (GUILayout.Button(L("创建 / 读取 Settings", "Create / Load Settings"), GUILayout.Height(30)))
                 {
                     AddressablesBuildToolLogic.GetOrCreateSettings();
                     _lastReport = AddressablesBuildToolLogic.InspectLocalConfiguration();
                 }
 
-                if (GUILayout.Button("应用本地内置配置", GUILayout.Height(30)))
+                if (GUILayout.Button(L("应用本地内置配置", "Apply Local Built-in Defaults"), GUILayout.Height(30)))
                 {
                     _lastReport = AddressablesBuildToolLogic.ApplyLocalBuiltInDefaults();
                 }
@@ -164,17 +169,17 @@ namespace StellarFramework.Editor.Modules
 
             using (new GUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("检查配置", GUILayout.Height(30)))
+                if (GUILayout.Button(L("检查配置", "Inspect Configuration"), GUILayout.Height(30)))
                 {
                     _lastReport = AddressablesBuildToolLogic.InspectLocalConfiguration();
                 }
 
-                if (GUILayout.Button("构建 Player Content", GUILayout.Height(30)))
+                if (GUILayout.Button(L("构建 Player Content", "Build Player Content"), GUILayout.Height(30)))
                 {
                     _lastBuildResult = AddressablesBuildToolLogic.BuildPlayerContent();
                 }
 
-                if (GUILayout.Button("打开 Addressables Groups", GUILayout.Height(30)))
+                if (GUILayout.Button(L("打开 Addressables Groups", "Open Addressables Groups"), GUILayout.Height(30)))
                 {
                     EditorApplication.ExecuteMenuItem("Window/Asset Management/Addressables/Groups");
                 }
@@ -206,8 +211,8 @@ namespace StellarFramework.Editor.Modules
             {
                 MessageType type = string.IsNullOrEmpty(_lastBuildResult.Error) ? MessageType.Info : MessageType.Error;
                 string text = string.IsNullOrEmpty(_lastBuildResult.Error)
-                    ? "Addressables Player Content 构建完成。"
-                    : "Addressables Player Content 构建失败：" + _lastBuildResult.Error;
+                    ? L("Addressables Player Content 构建完成。", "Addressables Player Content build completed.")
+                    : L("Addressables Player Content 构建失败：{0}", "Addressables Player Content build failed: {0}", _lastBuildResult.Error);
                 EditorGUILayout.HelpBox(text, type);
             }
         }

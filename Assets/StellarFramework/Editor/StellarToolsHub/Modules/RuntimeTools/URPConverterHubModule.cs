@@ -10,7 +10,9 @@ namespace StellarFramework.Editor.Modules
         private readonly URPMaterialConverterWindow _panel = new URPMaterialConverterWindow();
 
         public override string Icon => "d_Material Icon";
-        public override string Description => "在 ToolsHub 内执行渲染管线材质转换与材质槽修复。";
+        public override string Description => L(
+            "在 ToolsHub 内执行渲染管线材质转换与材质槽修复。",
+            "Convert render pipeline materials and repair material slots inside ToolsHub.");
 
         public override void OnGUI() => _panel.DrawLegacyContent(Window);
         public override VisualElement CreateView() => _panel.CreateView(Window);

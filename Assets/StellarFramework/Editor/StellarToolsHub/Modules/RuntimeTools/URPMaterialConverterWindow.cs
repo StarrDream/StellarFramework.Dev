@@ -40,9 +40,9 @@ namespace StellarFramework.Editor
                 }
             };
 
-            root.Add(new HelpBox("用于将 Standard 材质迁移到当前渲染管线的 Lit Shader，并批量修复场景中的默认/缺失材质槽。", HelpBoxMessageType.Info));
+            root.Add(new HelpBox(ToolsHubLocalization.T("用于将 Standard 材质迁移到当前渲染管线的 Lit Shader，并批量修复场景中的默认/缺失材质槽。", "Migrate Standard materials to the active render pipeline's Lit Shader and repair Default/Missing material slots in the scene."), HelpBoxMessageType.Info));
 
-            _targetShaderField = new ObjectField("目标 Lit Shader")
+            _targetShaderField = new ObjectField(ToolsHubLocalization.T("目标 Lit Shader", "Target Lit Shader"))
             {
                 objectType = typeof(Shader),
                 allowSceneObjects = false,
@@ -57,12 +57,12 @@ namespace StellarFramework.Editor
                 RefreshViewState();
             })
             {
-                text = "重新检测"
+                text = ToolsHubLocalization.T("重新检测", "Re-detect")
             };
             refreshShaderButton.style.marginTop = 4;
             root.Add(refreshShaderButton);
 
-            _defaultMaterialField = new ObjectField("默认目标材质")
+            _defaultMaterialField = new ObjectField(ToolsHubLocalization.T("默认目标材质", "Default Target Material"))
             {
                 objectType = typeof(Material),
                 allowSceneObjects = false,
@@ -71,24 +71,24 @@ namespace StellarFramework.Editor
             _defaultMaterialField.RegisterValueChangedCallback(evt => _defaultPipelineMaterial = evt.newValue as Material);
             root.Add(_defaultMaterialField);
 
-            _logEachMaterialToggle = CreateToggle("逐条输出转换日志", _logEachMaterial, value => _logEachMaterial = value);
-            _replaceDefaultToggle = CreateToggle("替换 Default-Material 槽", _replaceDefaultMaterialSlots, value => _replaceDefaultMaterialSlots = value);
-            _replaceMissingToggle = CreateToggle("替换 Missing 材质槽", _replaceMissingMaterialSlots, value => _replaceMissingMaterialSlots = value);
+            _logEachMaterialToggle = CreateToggle(ToolsHubLocalization.T("逐条输出转换日志", "Log Each Converted Material"), _logEachMaterial, value => _logEachMaterial = value);
+            _replaceDefaultToggle = CreateToggle(ToolsHubLocalization.T("替换 Default-Material 槽", "Replace Default-Material Slots"), _replaceDefaultMaterialSlots, value => _replaceDefaultMaterialSlots = value);
+            _replaceMissingToggle = CreateToggle(ToolsHubLocalization.T("替换 Missing 材质槽", "Replace Missing Material Slots"), _replaceMissingMaterialSlots, value => _replaceMissingMaterialSlots = value);
             root.Add(_logEachMaterialToggle);
             root.Add(_replaceDefaultToggle);
             root.Add(_replaceMissingToggle);
 
             VisualElement actionRow = CreateRow();
-            actionRow.Add(CreateButton("扫描 Project 材质", () =>
+            actionRow.Add(CreateButton(ToolsHubLocalization.T("扫描 Project 材质", "Scan Project Materials"), () =>
             {
                 ScanProjectMaterials();
                 RefreshViewState();
             }));
-            _convertButton = CreateButton("批量转换到当前管线 Lit", ConvertScannedToCurrentPipeline);
+            _convertButton = CreateButton(ToolsHubLocalization.T("批量转换到当前管线 Lit", "Batch Convert to Pipeline Lit"), ConvertScannedToCurrentPipeline);
             actionRow.Add(_convertButton);
             root.Add(actionRow);
 
-            _replaceButton = CreateButton("替换场景材质槽 (Default/Missing)", ReplaceSceneMaterialSlots);
+            _replaceButton = CreateButton(ToolsHubLocalization.T("替换场景材质槽 (Default/Missing)", "Replace Scene Material Slots (Default/Missing)"), ReplaceSceneMaterialSlots);
             root.Add(_replaceButton);
 
             _materialsCountLabel = new Label
@@ -127,11 +127,11 @@ namespace StellarFramework.Editor
             bool requiresConversion = family != FrameworkRenderPipelineFamily.BuiltIn;
 
             EditorGUILayout.Space(8);
-            EditorGUILayout.LabelField("渲染管线材质转换工具", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(ToolsHubLocalization.T("渲染管线材质转换工具", "Render Pipeline Material Converter"), EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 requiresConversion
-                    ? $"当前渲染管线: {family}。工具会将 Standard 材质迁移到当前管线默认 Lit Shader。"
-                    : "当前项目使用 Built-in 管线，无需执行 SRP 材质迁移。若后续切到 URP/HDRP，可重新打开此工具执行转换。",
+                    ? ToolsHubLocalization.T("当前渲染管线: {0}。工具会将 Standard 材质迁移到当前管线默认 Lit Shader。", "Active render pipeline: {0}. Standard materials will be migrated to the default Lit Shader.", family)
+                    : ToolsHubLocalization.T("当前项目使用 Built-in 管线，无需执行 SRP 材质迁移。若后续切到 URP/HDRP，可重新打开此工具执行转换。", "Project uses the Built-in pipeline; SRP material migration is not needed."),
                 MessageType.Info);
 
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
@@ -139,33 +139,33 @@ namespace StellarFramework.Editor
                 using (new GUILayout.HorizontalScope())
                 {
                     _targetLitShader =
-                        (Shader)EditorGUILayout.ObjectField("目标 Lit Shader", _targetLitShader, typeof(Shader), false);
-                    if (GUILayout.Button("重新检测", GUILayout.Width(90)))
+                        (Shader)EditorGUILayout.ObjectField(ToolsHubLocalization.T("目标 Lit Shader", "Target Lit Shader"), _targetLitShader, typeof(Shader), false);
+                    if (GUILayout.Button(ToolsHubLocalization.T("重新检测", "Re-detect"), GUILayout.Width(90)))
                     {
                         RefreshTargetShader();
                     }
                 }
 
                 _defaultPipelineMaterial = (Material)EditorGUILayout.ObjectField(
-                    "默认目标材质(可选)",
+                    ToolsHubLocalization.T("默认目标材质(可选)", "Default Target Material (Optional)"),
                     _defaultPipelineMaterial,
                     typeof(Material),
                     false);
 
-                _logEachMaterial = EditorGUILayout.Toggle("逐条输出转换日志", _logEachMaterial);
-                _replaceDefaultMaterialSlots = EditorGUILayout.Toggle("替换 Default-Material 槽", _replaceDefaultMaterialSlots);
-                _replaceMissingMaterialSlots = EditorGUILayout.Toggle("替换 Missing 材质槽", _replaceMissingMaterialSlots);
+                _logEachMaterial = EditorGUILayout.Toggle(ToolsHubLocalization.T("逐条输出转换日志", "Log Each Converted Material"), _logEachMaterial);
+                _replaceDefaultMaterialSlots = EditorGUILayout.Toggle(ToolsHubLocalization.T("替换 Default-Material 槽", "Replace Default-Material Slots"), _replaceDefaultMaterialSlots);
+                _replaceMissingMaterialSlots = EditorGUILayout.Toggle(ToolsHubLocalization.T("替换 Missing 材质槽", "Replace Missing Material Slots"), _replaceMissingMaterialSlots);
             }
 
             using (new GUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("扫描 Project 材质", GUILayout.Height(30)))
+                if (GUILayout.Button(ToolsHubLocalization.T("扫描 Project 材质", "Scan Project Materials"), GUILayout.Height(30)))
                 {
                     ScanProjectMaterials();
                 }
 
                 GUI.enabled = _scannedMaterials.Count > 0 && requiresConversion;
-                if (GUILayout.Button("批量转换到当前管线 Lit", GUILayout.Height(30)))
+                if (GUILayout.Button(ToolsHubLocalization.T("批量转换到当前管线 Lit", "Batch Convert to Pipeline Lit"), GUILayout.Height(30)))
                 {
                     ConvertScannedToCurrentPipeline();
                 }
@@ -176,7 +176,7 @@ namespace StellarFramework.Editor
             using (new GUILayout.HorizontalScope())
             {
                 GUI.enabled = _defaultPipelineMaterial != null;
-                if (GUILayout.Button("替换场景材质槽(Default/Missing)", GUILayout.Height(30)))
+                if (GUILayout.Button(ToolsHubLocalization.T("替换场景材质槽(Default/Missing)", "Replace Scene Material Slots (Default/Missing)"), GUILayout.Height(30)))
                 {
                     ReplaceSceneMaterialSlots();
                 }
@@ -187,8 +187,8 @@ namespace StellarFramework.Editor
             EditorGUILayout.Space(6);
             using (new GUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                GUILayout.Label($"扫描结果：{_scannedMaterials.Count} 个材质", EditorStyles.miniBoldLabel);
-                GUILayout.Label("提示：这里只列出所有材质，你可以在 Project 里进一步过滤或分组。", EditorStyles.miniLabel);
+                GUILayout.Label(ToolsHubLocalization.T("扫描结果：{0} 个材质", "Scan result: {0} materials", _scannedMaterials.Count), EditorStyles.miniBoldLabel);
+                GUILayout.Label(ToolsHubLocalization.T("提示：这里只列出所有材质，你可以在 Project 里进一步过滤或分组。", "Tip: All project materials are listed below; filter further in the Project window."), EditorStyles.miniLabel);
             }
 
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
@@ -424,7 +424,7 @@ namespace StellarFramework.Editor
 
             if (_materialsCountLabel != null)
             {
-                _materialsCountLabel.text = $"扫描结果：{_scannedMaterials.Count} 个材质";
+                _materialsCountLabel.text = ToolsHubLocalization.T("扫描结果：{0} 个材质", "Scan result: {0} materials", _scannedMaterials.Count);
             }
 
             if (_materialsListView == null)
@@ -435,7 +435,7 @@ namespace StellarFramework.Editor
             _materialsListView.Clear();
             if (_scannedMaterials.Count == 0)
             {
-                _materialsListView.Add(new Label("尚未扫描到材质"));
+                _materialsListView.Add(new Label(ToolsHubLocalization.T("尚未扫描到材质", "No materials scanned yet.")));
                 return;
             }
 
