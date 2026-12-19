@@ -124,8 +124,8 @@ namespace StellarFramework.Tests.FrameworkValidation
             Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/00-Overview/快速开始.md")), Is.True);
             Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/README.md")), Is.True);
             Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/04-ToolsHub/StellarToolsHub-说明文档-Guide.md")), Is.True);
-            AssertDualTrackKitDocsExist();
-            AssertNonKitSourceDocsExist();
+            AssertCoreKitGuidesExist();
+            AssertCoreNonKitGuidesExist();
         }
 
         [Test]
@@ -226,72 +226,43 @@ namespace StellarFramework.Tests.FrameworkValidation
         {
             string source = ReadAssetText("Assets/StellarFramework/Editor/StellarToolsHub/Modules/DocumentationHubModule.cs");
 
-            Assert.That(source, Does.Contain("快速开始和 README"));
-            Assert.That(source, Does.Contain("Kit 说明文档"));
-            Assert.That(source, Does.Contain("Kit 源码文档"));
-            Assert.That(source, Does.Contain("架构/Runtime 源码文档"));
-            Assert.That(source, Does.Contain("ToolsHub 文档"));
-            Assert.That(source, Does.Contain("Samples/Tests/Generated/Resources 文档"));
+            Assert.That(source, Does.Contain("快速开始与索引"));
+            Assert.That(source, Does.Contain("架构设计"));
+            Assert.That(source, Does.Contain("Kit 教学与示例"));
+            Assert.That(source, Does.Contain("ToolsHub 与工具"));
+            Assert.That(source, Does.Contain("案例研究"));
         }
 
         [Test]
-        public void SourceGuideCoversMainSourceReadingRoutes()
+        public void CoreGuidesCoverMainArchitectureAndKitRoutes()
         {
-            string source = ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/ResKit-统一资源-源码文档-Guide.md")
-                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/ResKit-CodeUpdate-HybridCLR-源码文档-Guide.md")
-                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/UIKit/UIKit-界面系统-源码文档-Guide.md")
-                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/SettingsKit/SettingsKit-设置系统-源码文档-Guide.md")
-                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/01-Architecture/Architecture/Architecture-MSV-架构源码文档-Guide.md")
-                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/04-ToolsHub/StellarToolsHub-源码文档-Guide.md");
+            string source = ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/ResKit-统一资源-说明文档-Guide.md")
+                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/ResKit-CodeUpdate-HybridCLR-说明文档-Guide.md")
+                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/UIKit/UIKit-界面系统-说明文档-Guide.md")
+                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/02-Kits/SettingsKit/SettingsKit-设置系统-说明文档-Guide.md")
+                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/01-Architecture/Architecture/Architecture-MSV-架构说明文档-Guide.md")
+                + ReadAssetText("Assets/StellarFramework/FrameworkDoc/04-ToolsHub/StellarToolsHub-说明文档-Guide.md");
 
             Assert.That(source, Does.Contain("Architecture<T>"));
+            Assert.That(source, Does.Contain("StellarBootstrapBase"));
             Assert.That(source, Does.Contain("ResKit"));
             Assert.That(source, Does.Contain("IResLoader"));
-            Assert.That(source, Does.Contain("ResLoader"));
-            Assert.That(source, Does.Contain("AddressablesResKitInstaller"));
             Assert.That(source, Does.Contain("IResCodeUpdateProvider"));
-            Assert.That(source, Does.Contain("ResKit.CodeUpdate.HybridCLR"));
-            Assert.That(source, Does.Contain("HotUpdateManifest"));
             Assert.That(source, Does.Contain("UIKit"));
+            Assert.That(source, Does.Contain("StellarUIPanel"));
             Assert.That(source, Does.Contain("SettingsKit"));
             Assert.That(source, Does.Contain("ToolModule"));
-            Assert.That(source, Does.Contain("StellarToolAttribute"));
+            Assert.That(source, Does.Contain("StellarTool"));
         }
 
         [Test]
-        public void SourceGuidesUseSourceLevelStandardSections()
+        public void CoreGuidesAreBilingualWithChineseAndEnglishSections()
         {
-            string[] sourceGuidePaths =
-            {
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/ActionKit/ActionKit-动作系统-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/AudioKit/AudioKit-音频系统-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/BindableKit/BindableKit-数据绑定-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/ConfigKit/ConfigKit-配置系统-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/EventKit/EventKit-事件系统-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/FSMKit/FSMKit-状态机-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/ResKit-CodeUpdate-HybridCLR-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/HttpKit/HttpKit-网络请求-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/LogKit/LogKit-PerformanceKit-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/PoolKit/PoolKit-对象池-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/ResKit-统一资源-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/SettingsKit/SettingsKit-设置系统-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/SingletonKit/SingletonKit-单例系统-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/02-Kits/UIKit/UIKit-界面系统-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/01-Architecture/Architecture/Architecture-MSV-架构源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/01-Architecture/RuntimeExtensions/RuntimeExtensions-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/04-ToolsHub/StellarToolsHub-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/03-Samples/Samples-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/08-Validation/Tests-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/01-Architecture/Generated/Generated-源码文档-Guide.md",
-                "Assets/StellarFramework/FrameworkDoc/05-Resources/Resources-源码文档-Guide.md",
-            };
-
-            foreach (string path in sourceGuidePaths)
+            foreach (string path in CoreBilingualGuidePaths)
             {
                 string source = ReadAssetText(path);
-                Assert.That(source, Does.Contain("## 模块职责"), path);
-                Assert.That(source, Does.Contain("## 源码"), path);
-                Assert.That(source, Does.Contain("## "), path);
+                Assert.That(source, Does.Contain("## 中文"), path);
+                Assert.That(source, Does.Contain("## English"), path);
             }
         }
 
@@ -321,52 +292,54 @@ namespace StellarFramework.Tests.FrameworkValidation
             return File.ReadAllText(path);
         }
 
-        private static void AssertDualTrackKitDocsExist()
+        private static readonly string[] CoreBilingualGuidePaths =
         {
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/ActionKit/ActionKit-动作系统-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/ActionKit/ActionKit-动作系统-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/AudioKit/AudioKit-音频系统-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/AudioKit/AudioKit-音频系统-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/BindableKit/BindableKit-数据绑定-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/BindableKit/BindableKit-数据绑定-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/ConfigKit/ConfigKit-配置系统-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/ConfigKit/ConfigKit-配置系统-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/EventKit/EventKit-事件系统-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/EventKit/EventKit-事件系统-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/FSMKit/FSMKit-状态机-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/FSMKit/FSMKit-状态机-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/ResKit-CodeUpdate-HybridCLR-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/ResKit-CodeUpdate-HybridCLR-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/HttpKit/HttpKit-网络请求-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/HttpKit/HttpKit-网络请求-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/LogKit/LogKit-PerformanceKit-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/LogKit/LogKit-PerformanceKit-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/PoolKit/PoolKit-对象池-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/PoolKit/PoolKit-对象池-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/ResKit-统一资源-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/ResKit-统一资源-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/SettingsKit/SettingsKit-设置系统-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/SettingsKit/SettingsKit-设置系统-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/SingletonKit/SingletonKit-单例系统-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/SingletonKit/SingletonKit-单例系统-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/UIKit/UIKit-界面系统-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/02-Kits/UIKit/UIKit-界面系统-源码文档-Guide.md")), Is.True);
+            "Assets/StellarFramework/FrameworkDoc/README.md",
+            "Assets/StellarFramework/FrameworkDoc/00-Overview/快速开始.md",
+            "Assets/StellarFramework/FrameworkDoc/01-Architecture/Architecture/Architecture-MSV-架构说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/01-Architecture/ResourceAndCodeUpdatePlugins.md",
+            "Assets/StellarFramework/FrameworkDoc/04-ToolsHub/StellarToolsHub-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/04-ToolsHub/ResKit/ResourcePublisherGuide.md",
+            "Assets/StellarFramework/FrameworkDoc/04-ToolsHub/ResKit/YooAssetResourceBuildGuide.md",
+            "Assets/StellarFramework/FrameworkDoc/04-ToolsHub/Packaging/KitExportGuide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/ActionKit/ActionKit-动作系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/AudioKit/AudioKit-音频系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/BindableKit/BindableKit-数据绑定-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/ConfigKit/ConfigKit-配置系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/EventKit/EventKit-事件系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/FSMKit/FSMKit-状态机-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/HttpKit/HttpKit-网络请求-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/LocalizationKit/LocalizationKit-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/LogKit/LogKit-PerformanceKit-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/PoolKit/PoolKit-对象池-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/ResKit-统一资源-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/ResKit-CodeUpdate-HybridCLR-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/HotUpdate-Publisher-使用文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/Reskit/CodeUpdate/HybridCLR/HotUpdate-开发规范-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/RuntimeTools/RuntimeTools-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/SaveKit/SaveKit-存档系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/SettingsKit/SettingsKit-设置系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/SingletonKit/SingletonKit-单例系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/TimeKit/TimeKit-时间系统-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/UIAdaptationKit/UIAdaptationKit-说明文档-Guide.md",
+            "Assets/StellarFramework/FrameworkDoc/02-Kits/UIKit/UIKit-界面系统-说明文档-Guide.md",
+            "Assets/StellarFramework/Samples/TankArena/CaseStudy.md"
+        };
+
+        private static void AssertCoreKitGuidesExist()
+        {
+            foreach (string path in CoreBilingualGuidePaths)
+            {
+                Assert.That(File.Exists(ToAbsoluteAssetPath(path)), Is.True, $"Missing bilingual guide: {path}");
+            }
         }
 
-        private static void AssertNonKitSourceDocsExist()
+        private static void AssertCoreNonKitGuidesExist()
         {
             Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/01-Architecture/Architecture/Architecture-MSV-架构说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/01-Architecture/Architecture/Architecture-MSV-架构源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/01-Architecture/RuntimeExtensions/RuntimeExtensions-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/01-Architecture/RuntimeExtensions/RuntimeExtensions-源码文档-Guide.md")), Is.True);
+            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/01-Architecture/ResourceAndCodeUpdatePlugins.md")), Is.True);
             Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/04-ToolsHub/StellarToolsHub-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/04-ToolsHub/StellarToolsHub-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/03-Samples/Samples-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/03-Samples/Samples-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/01-Architecture/Generated/Generated-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/01-Architecture/Generated/Generated-源码文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/05-Resources/Resources-说明文档-Guide.md")), Is.True);
-            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/FrameworkDoc/05-Resources/Resources-源码文档-Guide.md")), Is.True);
+            Assert.That(File.Exists(ToAbsoluteAssetPath("Assets/StellarFramework/Samples/TankArena/CaseStudy.md")), Is.True);
         }
 
         private static string ReadFrameworkMarkdown()
